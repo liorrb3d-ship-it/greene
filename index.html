@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Greene St &amp; W Houston St — 360° Environment</title>
+<meta name="description" content="Interactive 360° WebGL panorama of a New York street environment: four times of day, rain, living atmosphere.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2711%27 fill=%27none%27 stroke=%27%23f0b36a%27 stroke-width=%273%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="360 degree panorama"></canvas>
+<div id="marks"></div>
+
+<div id="loader"><div class="ld-card">
+  <div class="ld-title">Greene St <span>&amp;</span> W Houston St</div>
+  <div class="ld-sub">Loading environment…</div>
+  <div class="ld-bar"><i id="ldBar"></i></div>
+  <div class="ld-note" id="ldNote">textures</div>
+</div></div>
+
+<div id="fatal" hidden></div>
+
+<header id="top" class="glass">
+  <div class="brand"><b>Greene St &amp; W Houston St</b><small>NYC · real-time 360° environment</small></div>
+  <div class="top-actions">
+    <button id="btnFull" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button id="btnSet" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    <button id="btnHelp" title="Controls" aria-label="Controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1.1.9-1.1 1.7M12 17v.01"/></svg></button>
+  </div>
+</header>
+
+<section id="dock" class="glass">
+  <button id="dockToggle" class="chev" title="Collapse (H)" aria-label="Collapse controls"><svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg></button>
+  <div class="dock-body">
+    <div class="row presets" id="presets"></div>
+    <div class="row slider-row">
+      <button id="btnPlay" class="round" title="Timelapse (Space)" aria-label="Play timelapse"><svg id="icoPlay" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><svg id="icoPause" viewBox="0 0 24 24" hidden><path d="M8 5v14M16 5v14"/></svg></button>
+      <div class="clock" id="clock">17:36</div>
+      <input id="tod" type="range" min="390" max="1302" step="1" value="1056" aria-label="Time of day">
+    </div>
+    <div class="row opts">
+      <div class="seg" id="weatherSeg" role="group" aria-label="Weather">
+        <button data-w="0" class="on">Clear</button><button data-w="1">Rain</button>
+      </div>
+      <button id="btnSound" class="pill" title="Procedural ambient sound (M)"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6"/></svg><span>Sound off</span></button>
+    </div>
+  </div>
+</section>
+<button id="dockOpen" class="glass round hidden" title="Show controls (H)" aria-label="Show controls"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button>
+
+<aside id="drawer" class="glass" hidden>
+  <h3>Settings</h3>
+  <label class="sw"><input type="checkbox" id="optHD"><span>HD 8K textures</span><small id="hdNote">Desktop GPUs · heavy</small></label>
+  <label class="sw"><input type="checkbox" id="optDrops"><span>Lens droplets (rain)</span></label>
+  <label class="sw"><input type="checkbox" id="optMotes" checked><span>Dust motes</span></label>
+  <label class="sw"><input type="checkbox" id="optClouds" checked><span>Drifting cirrus</span></label>
+  <label class="sw"><input type="checkbox" id="optSteam" checked><span>Street steam</span></label>
+  <label class="sw"><input type="checkbox" id="optMicro" checked><span>Lamp / signals / TV glow</span></label>
+  <label class="rg"><span>Bloom</span><input type="range" id="optBloom" min="0" max="1" step=".01" value=".35"></label>
+  <label class="rg"><span>Timelapse speed</span><input type="range" id="optSpeed" min="2" max="20" step=".5" value="7"></label>
+  <label class="rg"><span>Render scale</span><input type="range" id="optScale" min=".5" max="1.5" step=".05" value="1"></label>
+  <div class="drawer-foot"><button id="btnCal" class="pill">Calibration (C)</button><div class="fps" id="fps"></div></div>
+</aside>
+
+<div id="help" class="glass" hidden>
+  <h3>Controls</h3>
+  <ul>
+    <li><kbd>Drag</kbd> / touch to look · <kbd>Wheel</kbd> / pinch to zoom</li>
+    <li><kbd>Double-click</kbd> reset view down Greene St</li>
+    <li><kbd>← ↑ → ↓</kbd> look · <kbd>+</kbd><kbd>−</kbd> zoom · <kbd>R</kbd> reset</li>
+    <li><kbd>Space</kbd> timelapse · <kbd>1</kbd>–<kbd>4</kbd> presets · <kbd>W</kbd> weather</li>
+    <li><kbd>F</kbd> fullscreen · <kbd>M</kbd> sound · <kbd>H</kbd> hide UI · <kbd>C</kbd> calibrate</li>
+  </ul>
+</div>
+
+<aside id="calib" class="glass" hidden>
+  <h3>Calibration / Pin mode</h3>
+  <div class="cal-read" id="calRead">Click the panorama to pick a point.</div>
+  <label class="rg"><span>Assign picked point to</span><select id="calTarget"></select></label>
+  <div class="cal-btns"><button id="calApply" class="pill">Apply</button><button id="calPins" class="pill on">Markers</button></div>
+  <div id="calSliders"></div>
+  <div class="cal-btns"><button id="calCopy" class="pill">Copy config.json</button><button id="calDl" class="pill">Download</button><button id="calReset" class="pill">Reset edits</button></div>
+  <small>Edits persist in localStorage. Copy/Download writes the full updated config.json.</small>
+</aside>
+
+<script src="js/shaders.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
