@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>Greene Street, SoHo — Living 360°</title>
+<meta name="description" content="Interactive 360° view of Greene Street rendered in Unreal Engine 5.8, with time of day, weather and pipeline maps.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="360 degree street view. Drag to look around."></canvas>
+
+<header id="title" class="glass">
+  <h1>Greene Street <span>SoHo, New York</span></h1>
+  <p id="timeLabel">Morning</p>
+</header>
+
+<div id="loader"><div></div><p id="loaderText">Loading street…</p></div>
+
+<div id="pins"></div>
+
+<div id="bottom">
+  <p id="caption" class="glass" hidden></p>
+
+  <div id="inspectBar" class="glass panel" hidden>
+    <div class="seg" id="modes" role="radiogroup" aria-label="Map">
+      <button data-mode="0" role="radio">Beauty</button>
+      <button data-mode="1" role="radio">Sky</button>
+      <button data-mode="2" role="radio">Depth</button>
+      <button data-mode="3" role="radio">Ground</button>
+      <button data-mode="4" role="radio">Foliage</button>
+      <button data-mode="5" role="radio">Window IDs</button>
+    </div>
+    <button id="overlayBtn" class="btn" aria-pressed="false">Raw</button>
+  </div>
+
+  <div id="controls" class="glass panel" hidden>
+    <button class="btn sheet-only" id="inspectBtn2" aria-pressed="false">Inspect Maps</button>
+    <button class="btn" id="soundBtn" aria-pressed="false">Sound</button>
+    <button class="btn" id="resetBtn">Reset view</button>
+    <button class="btn" id="fullBtn">Fullscreen</button>
+    <p class="keys">Drag / arrows look · Wheel zoom · Space play · , . step time · R rain · 1–6 maps</p>
+  </div>
+
+  <nav id="dock" class="glass">
+    <button id="playBtn" class="btn icon" aria-label="Play timelapse" aria-pressed="false">▶</button>
+    <div id="timeline">
+      <input id="time" type="range" min="0" max="6" step="0.01" value="0" aria-label="Time of day">
+      <div id="stops"></div>
+    </div>
+    <button id="rainBtn" class="btn" aria-pressed="false">Clear</button>
+    <button id="inspectBtn" class="btn wide-only" aria-pressed="false">Inspect Maps</button>
+    <button id="controlsBtn" class="btn" aria-expanded="false"><span class="wide-only">Controls</span><span class="narrow-only" aria-label="Controls">⋯</span></button>
+  </nav>
+</div>
+
+<aside id="calib" class="glass panel" hidden>
+  <header><strong>Calibration</strong><button id="calibClose" class="btn icon" aria-label="Close">×</button></header>
+  <label>Anchor <select id="anchorSel"></select></label>
+  <p id="readout">Click the panorama to read (u, v) and move the anchor.</p>
+  <label class="slide">Smoke size <input type="range" data-smoke="scale" min="0.3" max="2.5" step="0.05"><output></output></label>
+  <label class="slide">Smoke speed <input type="range" data-smoke="speed" min="0" max="3" step="0.05"><output></output></label>
+  <label class="slide">Smoke opacity <input type="range" data-smoke="opacity" min="0" max="1" step="0.05"><output></output></label>
+  <label class="slide">Wind drift <input type="range" data-smoke="windDrift" min="-2" max="2" step="0.05"><output></output></label>
+  <label class="slide">Car lights (all) <input type="range" data-car="carLightsOpacity" min="0" max="2" step="0.05"><output></output></label>
+  <label class="slide">Car brightness <input type="range" data-car="intensity" min="0" max="1.5" step="0.05"><output></output></label>
+  <label class="slide">Car road light <input type="range" data-car="spill_intensity" min="0" max="1.5" step="0.05"><output></output></label>
+  <label class="slide">Lamp glow m <input type="range" data-car="width_m" min="0.02" max="0.25" step="0.005"><output></output></label>
+  <label class="slide">Headlight K <input type="range" data-car="color_k" min="3000" max="6000" step="100"><output></output></label>
+  <label>Window <select id="quadSel"></select></label>
+  <div class="row">
+    <button id="quadAdd" class="btn">+ Window Quad</button>
+    <button id="quadRedo" class="btn">Redraw</button>
+    <button id="quadDel" class="btn">Delete</button>
+    <label><input id="quadLit" type="checkbox"> lit</label>
+    <label><input id="quadTv" type="checkbox"> TV</label>
+  </div>
+  <div class="row">
+    <button id="copyBtn" class="btn">Copy config</button>
+    <button id="exportBtn" class="btn">Export config.json</button>
+    <button id="anchorReset" class="btn">Reset all</button>
+  </div>
+</aside>
+
+<script src="js/shaders.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
