@@ -1,0 +1,2996 @@
+{
+ "version": 2,
+ "resolution": [
+  4096,
+  2048
+ ],
+ "shots": [
+  {
+   "name": "01_morning",
+   "file": "01_morning.webp",
+   "uds_time_of_day": 650.0,
+   "sun_elevation_deg": 6.49
+  },
+  {
+   "name": "02_mid_morning",
+   "file": "02_mid_morning.webp",
+   "uds_time_of_day": 975.0,
+   "sun_elevation_deg": 46.06
+  },
+  {
+   "name": "03_noon",
+   "file": "03_noon.webp",
+   "uds_time_of_day": 1300.0,
+   "sun_elevation_deg": 56.77
+  },
+  {
+   "name": "04_afternoon",
+   "file": "04_afternoon.webp",
+   "uds_time_of_day": 1530.0,
+   "sun_elevation_deg": 34.22
+  },
+  {
+   "name": "05_golden",
+   "file": "05_golden.webp",
+   "uds_time_of_day": 1760.0,
+   "sun_elevation_deg": 5.19
+  },
+  {
+   "name": "06_blue_hour",
+   "file": "06_blue_hour.webp",
+   "uds_time_of_day": 1835.0,
+   "sun_elevation_deg": -4.55
+  },
+  {
+   "name": "07_night",
+   "file": "07_night.webp",
+   "uds_time_of_day": 2169.599962,
+   "sun_elevation_deg": -45.5
+  }
+ ],
+ "camera": {
+  "X": 2.147538376426091,
+  "Y": 687.2012398933977,
+  "Z": 693.0189896812312,
+  "Yaw": -90.99999495556064,
+  "Pitch": 0,
+  "Roll": 0,
+  "units": "cm",
+  "face_fov_deg": 104,
+  "face_resolution": 2560,
+  "rig": "Portfolio_Cameras/Cubemap/Cam_Cube_*"
+ },
+ "depth": {
+  "max_m": 520.0,
+  "min_geometry_m": 0.93,
+  "max_geometry_m": 512.8,
+  "encoding": "mask_depth_rg: R=high, G=low, B=sky"
+ },
+ "stats": {
+  "sky_pct": 22.5,
+  "ground_pct": 29.72,
+  "foliage_pct": 2.154,
+  "sky_vs_depth_disagreement_pct": 0.024
+ },
+ "cleanup": {
+  "foliage": [
+   {
+    "label": "sticker-covered street canister",
+    "box": [
+     226,
+     1236,
+     251,
+     1274
+    ],
+    "pixels": 100
+   },
+   {
+    "label": "teal-green parked car down Greene St",
+    "box": [
+     2029,
+     1064,
+     2050,
+     1078
+    ],
+    "pixels": 140
+   },
+   {
+    "label": "traffic-light green lens",
+    "box": [
+     3844,
+     1068,
+     3850,
+     1075
+    ],
+    "pixels": 25
+   },
+   {
+    "label": "green sign blade beside traffic light",
+    "box": [
+     3825,
+     1050,
+     3840,
+     1056
+    ],
+    "pixels": 49
+   },
+   {
+    "label": "green street sign at far corner",
+    "box": [
+     3983,
+     1092,
+     3994,
+     1098
+    ],
+    "pixels": 38
+   }
+  ],
+  "ground": [
+   {
+    "label": "150 Greene door, both glass panes",
+    "box": [
+     1074,
+     1360,
+     1192,
+     1452
+    ],
+    "pixels": 7559
+   },
+   {
+    "label": "storefront glass sliver A",
+    "box": [
+     1394,
+     1318,
+     1401,
+     1422
+    ],
+    "pixels": 92
+   },
+   {
+    "label": "storefront glass sliver B",
+    "box": [
+     1506,
+     1222,
+     1515,
+     1390
+    ],
+    "pixels": 544
+   },
+   {
+    "label": "storefront glass sliver C",
+    "box": [
+     1590,
+     1240,
+     1600,
+     1350
+    ],
+    "pixels": 386
+   },
+   {
+    "label": "storefront glass sliver D",
+    "box": [
+     1655,
+     1255,
+     1667,
+     1330
+    ],
+    "pixels": 236
+   },
+   {
+    "label": "storefront glass sliver E",
+    "box": [
+     1777,
+     1185,
+     1790,
+     1270
+    ],
+    "pixels": 448
+   },
+   {
+    "label": "storefront glass sliver F",
+    "box": [
+     1808,
+     1188,
+     1818,
+     1258
+    ],
+    "pixels": 340
+   },
+   {
+    "label": "doorway interior by W Houston sign",
+    "box": [
+     2655,
+     1312,
+     2688,
+     1358
+    ],
+    "pixels": 638
+   },
+   {
+    "label": "shop window interior floor",
+    "box": [
+     2720,
+     1334,
+     2804,
+     1404
+    ],
+    "pixels": 2869
+   },
+   {
+    "label": "glass-block window interior",
+    "box": [
+     2865,
+     1352,
+     2948,
+     1372
+    ],
+    "pixels": 207
+   },
+   {
+    "label": "corner cafe door glass",
+    "box": [
+     3657,
+     1258,
+     3692,
+     1340
+    ],
+    "pixels": 1766
+   },
+   {
+    "label": "corner cafe glass sliver",
+    "box": [
+     3614,
+     1262,
+     3625,
+     1346
+    ],
+    "pixels": 234
+   },
+   {
+    "label": "corner cafe window plant shelf",
+    "box": [
+     3728,
+     1278,
+     3742,
+     1300
+    ],
+    "pixels": 47
+   }
+  ]
+ },
+ "windows": {
+  "off_strength": 0.42,
+  "lit_opacity": 0.6,
+  "source_islands": 843,
+  "distant_islands": 30,
+  "keep_rule": "inside [[2070, 815, 2105, 875], [2018, 920, 2062, 980]] and area<=900px",
+  "target_lit_fraction": 0.4,
+  "distant_tint": 0.75,
+  "mid_tint": 0.3,
+  "tone_seed": 7,
+  "tone_weights": {
+   "distant": [
+    0.28,
+    0.27,
+    0.14,
+    0.19,
+    0.06,
+    0.06
+   ],
+   "street": [
+    0.5,
+    0.31,
+    0.12,
+    0.05,
+    0.0,
+    0.02
+   ]
+  }
+ },
+ "window_quads": [
+  {
+   "label": "150 upper wide",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.15698,
+     0.23926
+    ],
+    [
+     0.19897,
+     0.2207
+    ],
+    [
+     0.19897,
+     0.24976
+    ],
+    [
+     0.15698,
+     0.26953
+    ]
+   ],
+   "v": [
+    0.18,
+    0.47,
+    0.76
+   ],
+   "h": []
+  },
+  {
+   "label": "150 curtain room",
+   "lit": 1,
+   "tv": 0,
+   "quad": [
+    [
+     0.15698,
+     0.31274
+    ],
+    [
+     0.1991,
+     0.29517
+    ],
+    [
+     0.1991,
+     0.36328
+    ],
+    [
+     0.15698,
+     0.37793
+    ]
+   ],
+   "v": [
+    0.16,
+    0.46,
+    0.75
+   ],
+   "h": [
+    0.33,
+    0.62
+   ]
+  },
+  {
+   "label": "150 mid bay",
+   "lit": 1,
+   "tv": 0,
+   "quad": [
+    [
+     0.11768,
+     0.34473
+    ],
+    [
+     0.14392,
+     0.32446
+    ],
+    [
+     0.14392,
+     0.38574
+    ],
+    [
+     0.11768,
+     0.40088
+    ]
+   ],
+   "v": [
+    0.19,
+    0.44,
+    0.71
+   ],
+   "h": [
+    0.33,
+    0.64
+   ]
+  },
+  {
+   "label": "150 lower right",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.15649,
+     0.43823
+    ],
+    [
+     0.19922,
+     0.4314
+    ],
+    [
+     0.19922,
+     0.48877
+    ],
+    [
+     0.15649,
+     0.49023
+    ]
+   ],
+   "v": [
+    0.21,
+    0.47,
+    0.74
+   ],
+   "h": [
+    0.48
+   ]
+  },
+  {
+   "label": "150 lower mid",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.11682,
+     0.45068
+    ],
+    [
+     0.14368,
+     0.44287
+    ],
+    [
+     0.14368,
+     0.52002
+    ],
+    [
+     0.11682,
+     0.51807
+    ]
+   ],
+   "v": [
+    0.22,
+    0.49,
+    0.75
+   ],
+   "h": [
+    0.3,
+    0.67
+   ]
+  },
+  {
+   "label": "150 third floor left",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.09131,
+     0.37134
+    ],
+    [
+     0.10754,
+     0.3562
+    ],
+    [
+     0.10754,
+     0.40894
+    ],
+    [
+     0.09131,
+     0.41846
+    ]
+   ],
+   "v": [
+    0.25,
+    0.5,
+    0.75
+   ],
+   "h": [
+    0.33,
+    0.66
+   ]
+  },
+  {
+   "label": "150 upper mid",
+   "lit": 1,
+   "tv": 0,
+   "quad": [
+    [
+     0.11707,
+     0.27515
+    ],
+    [
+     0.1438,
+     0.25195
+    ],
+    [
+     0.1438,
+     0.28076
+    ],
+    [
+     0.11707,
+     0.30371
+    ]
+   ],
+   "v": [
+    0.19,
+    0.45,
+    0.72
+   ],
+   "h": [
+    0.4
+   ]
+  },
+  {
+   "label": "150 brick column A",
+   "lit": 1,
+   "tv": 0,
+   "quad": [
+    [
+     0.26901,
+     0.16785
+    ],
+    [
+     0.28625,
+     0.16846
+    ],
+    [
+     0.28625,
+     0.177
+    ],
+    [
+     0.26901,
+     0.1767
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": []
+  },
+  {
+   "label": "150 brick column B",
+   "lit": 1,
+   "tv": 0,
+   "quad": [
+    [
+     0.26917,
+     0.21881
+    ],
+    [
+     0.28625,
+     0.21973
+    ],
+    [
+     0.28625,
+     0.24658
+    ],
+    [
+     0.26917,
+     0.24567
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.3,
+    0.65
+   ]
+  },
+  {
+   "label": "150 brick column C (TV)",
+   "lit": 0,
+   "tv": 1,
+   "quad": [
+    [
+     0.26932,
+     0.30518
+    ],
+    [
+     0.28641,
+     0.3064
+    ],
+    [
+     0.28641,
+     0.34363
+    ],
+    [
+     0.26932,
+     0.34302
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.45
+   ]
+  },
+  {
+   "label": "150 brick column D",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.26901,
+     0.45532
+    ],
+    [
+     0.28641,
+     0.45593
+    ],
+    [
+     0.28641,
+     0.53711
+    ],
+    [
+     0.26901,
+     0.53589
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.34,
+    0.67
+   ]
+  },
+  {
+   "label": "red house top",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.73914,
+     0.18005
+    ],
+    [
+     0.76843,
+     0.17944
+    ],
+    [
+     0.76843,
+     0.20081
+    ],
+    [
+     0.73914,
+     0.20081
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.5
+   ]
+  },
+  {
+   "label": "red house 2nd right",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.84229,
+     0.26215
+    ],
+    [
+     0.86243,
+     0.27466
+    ],
+    [
+     0.86243,
+     0.31219
+    ],
+    [
+     0.84229,
+     0.3009
+    ]
+   ],
+   "v": [
+    0.46
+   ],
+   "h": [
+    0.32,
+    0.67
+   ]
+  },
+  {
+   "label": "red house 3rd left (TV)",
+   "lit": 0,
+   "tv": 1,
+   "quad": [
+    [
+     0.73929,
+     0.33356
+    ],
+    [
+     0.76843,
+     0.33356
+    ],
+    [
+     0.76843,
+     0.40192
+    ],
+    [
+     0.73929,
+     0.40192
+    ]
+   ],
+   "v": [
+    0.53
+   ],
+   "h": [
+    0.31,
+    0.7
+   ]
+  },
+  {
+   "label": "red house 4th left",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.73929,
+     0.48462
+    ],
+    [
+     0.76843,
+     0.48462
+    ],
+    [
+     0.76843,
+     0.52338
+    ],
+    [
+     0.73929,
+     0.52338
+    ]
+   ],
+   "v": [
+    0.54
+   ],
+   "h": [
+    0.69
+   ]
+  },
+  {
+   "label": "red house 4th right",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.84229,
+     0.48798
+    ],
+    [
+     0.8609,
+     0.48889
+    ],
+    [
+     0.8609,
+     0.5545
+    ],
+    [
+     0.84229,
+     0.55847
+    ]
+   ],
+   "v": [
+    0.49
+   ],
+   "h": [
+    0.31,
+    0.66
+   ]
+  },
+  {
+   "label": "white 2nd",
+   "lit": 1,
+   "tv": 0,
+   "quad": [
+    [
+     0.88269,
+     0.24414
+    ],
+    [
+     0.896,
+     0.25562
+    ],
+    [
+     0.896,
+     0.28345
+    ],
+    [
+     0.88269,
+     0.27295
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.3
+   ]
+  },
+  {
+   "label": "white 3rd",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.88269,
+     0.29639
+    ],
+    [
+     0.89612,
+     0.30811
+    ],
+    [
+     0.89612,
+     0.34692
+    ],
+    [
+     0.88269,
+     0.33813
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.28
+   ]
+  },
+  {
+   "label": "white 4th",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.88269,
+     0.36914
+    ],
+    [
+     0.89612,
+     0.37671
+    ],
+    [
+     0.89612,
+     0.42896
+    ],
+    [
+     0.88269,
+     0.42285
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.27
+   ]
+  },
+  {
+   "label": "white side 3rd",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.91504,
+     0.2854
+    ],
+    [
+     0.92224,
+     0.29468
+    ],
+    [
+     0.92224,
+     0.32007
+    ],
+    [
+     0.91504,
+     0.31299
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.3
+   ]
+  },
+  {
+   "label": "white side 4th",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.91504,
+     0.33667
+    ],
+    [
+     0.92224,
+     0.34375
+    ],
+    [
+     0.92224,
+     0.37744
+    ],
+    [
+     0.91504,
+     0.37036
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.3
+   ]
+  },
+  {
+   "label": "white side 5th",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.91504,
+     0.39771
+    ],
+    [
+     0.92224,
+     0.40332
+    ],
+    [
+     0.92224,
+     0.44385
+    ],
+    [
+     0.91504,
+     0.44116
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.3
+   ]
+  },
+  {
+   "label": "SHAFTWAY upper floor",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.69421,
+     0.38867
+    ],
+    [
+     0.70984,
+     0.38745
+    ],
+    [
+     0.70984,
+     0.42041
+    ],
+    [
+     0.69421,
+     0.42163
+    ]
+   ],
+   "v": [],
+   "h": []
+  },
+  {
+   "label": "SHAFTWAY lower floor",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.69421,
+     0.48706
+    ],
+    [
+     0.70984,
+     0.48706
+    ],
+    [
+     0.70984,
+     0.51465
+    ],
+    [
+     0.69421,
+     0.51465
+    ]
+   ],
+   "v": [],
+   "h": []
+  },
+  {
+   "label": "dormer house 1",
+   "lit": 1,
+   "tv": 0,
+   "quad": [
+    [
+     0.57007,
+     0.48975
+    ],
+    [
+     0.57324,
+     0.48877
+    ],
+    [
+     0.57324,
+     0.52393
+    ],
+    [
+     0.57007,
+     0.5249
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.5
+   ]
+  },
+  {
+   "label": "dormer house 2",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.58081,
+     0.48682
+    ],
+    [
+     0.58496,
+     0.48535
+    ],
+    [
+     0.58496,
+     0.52686
+    ],
+    [
+     0.58081,
+     0.52734
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.5
+   ]
+  },
+  {
+   "label": "dormer house 3",
+   "lit": 1,
+   "tv": 0,
+   "quad": [
+    [
+     0.59424,
+     0.48486
+    ],
+    [
+     0.60034,
+     0.4834
+    ],
+    [
+     0.60034,
+     0.53076
+    ],
+    [
+     0.59424,
+     0.53125
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.5
+   ]
+  },
+  {
+   "label": "dormer arch 1",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.57788,
+     0.42969
+    ],
+    [
+     0.58105,
+     0.42871
+    ],
+    [
+     0.58105,
+     0.44189
+    ],
+    [
+     0.57788,
+     0.44238
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.5
+   ]
+  },
+  {
+   "label": "dormer arch 2",
+   "lit": 0,
+   "tv": 0,
+   "quad": [
+    [
+     0.59229,
+     0.41699
+    ],
+    [
+     0.59668,
+     0.41602
+    ],
+    [
+     0.59668,
+     0.43311
+    ],
+    [
+     0.59229,
+     0.43359
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.5
+   ]
+  }
+ ],
+ "halos": {
+  "strength": 1.0,
+  "lamps": [
+   {
+    "u": 0.9053,
+    "v": 0.4718,
+    "dist_m": 6.2
+   },
+   {
+    "u": 0.4756,
+    "v": 0.4917,
+    "dist_m": 21.6
+   },
+   {
+    "u": 0.5159,
+    "v": 0.4951,
+    "dist_m": 42.9
+   },
+   {
+    "u": 0.0156,
+    "v": 0.4961,
+    "dist_m": 51.2
+   },
+   {
+    "u": 0.4941,
+    "v": 0.4971,
+    "dist_m": 67.8
+   },
+   {
+    "u": 0.9946,
+    "v": 0.4971,
+    "dist_m": 71.1
+   }
+  ]
+ },
+ "facade_grids": [
+  {
+   "label": "150 main",
+   "group": "street",
+   "quad": [
+    [
+     355,
+     425
+    ],
+    [
+     985,
+     265
+    ],
+    [
+     985,
+     1125
+    ],
+    [
+     355,
+     1090
+    ]
+   ],
+   "cols": [
+    [
+     0.057,
+     0.262
+    ],
+    [
+     0.347,
+     0.552
+    ],
+    [
+     0.63,
+     0.834
+    ]
+   ],
+   "rows": [
+    [
+     0.06,
+     0.142
+    ],
+    [
+     0.244,
+     0.336
+    ],
+    [
+     0.437,
+     0.532
+    ],
+    [
+     0.627,
+     0.752
+    ],
+    [
+     0.84,
+     0.966
+    ]
+   ],
+   "v": [
+    0.25,
+    0.5,
+    0.75
+   ],
+   "h": [
+    0.33,
+    0.66
+   ]
+  },
+  {
+   "label": "green iron",
+   "group": "street",
+   "quad": [
+    [
+     1295,
+     295
+    ],
+    [
+     1692,
+     505
+    ],
+    [
+     1692,
+     1095
+    ],
+    [
+     1295,
+     1175
+    ]
+   ],
+   "cols": [
+    [
+     0.04,
+     0.19
+    ],
+    [
+     0.265,
+     0.415
+    ],
+    [
+     0.51,
+     0.645
+    ],
+    [
+     0.765,
+     0.845
+    ]
+   ],
+   "rows": [
+    [
+     0.075,
+     0.215
+    ],
+    [
+     0.31,
+     0.44
+    ],
+    [
+     0.515,
+     0.69
+    ],
+    [
+     0.765,
+     0.975
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.2
+   ],
+   "solid": true
+  },
+  {
+   "label": "left brick",
+   "group": "street",
+   "quad": [
+    [
+     1700,
+     580
+    ],
+    [
+     1845,
+     690
+    ],
+    [
+     1845,
+     1060
+    ],
+    [
+     1700,
+     1070
+    ]
+   ],
+   "cols": [
+    [
+     0.045,
+     0.125
+    ],
+    [
+     0.42,
+     0.5
+    ],
+    [
+     0.74,
+     0.83
+    ]
+   ],
+   "rows": [
+    [
+     0.19,
+     0.345
+    ],
+    [
+     0.5,
+     0.66
+    ],
+    [
+     0.82,
+     0.99
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.5
+   ]
+  },
+  {
+   "label": "left cream",
+   "group": "street",
+   "quad": [
+    [
+     1874,
+     700
+    ],
+    [
+     1912,
+     750
+    ],
+    [
+     1912,
+     1040
+    ],
+    [
+     1874,
+     1060
+    ]
+   ],
+   "cols": [
+    [
+     0.11,
+     0.21
+    ],
+    [
+     0.65,
+     0.76
+    ]
+   ],
+   "rows": [
+    [
+     0.09,
+     0.215
+    ],
+    [
+     0.32,
+     0.46
+    ],
+    [
+     0.565,
+     0.7
+    ],
+    [
+     0.83,
+     0.975
+    ]
+   ]
+  },
+  {
+   "label": "left far",
+   "group": "street",
+   "quad": [
+    [
+     1958,
+     840
+    ],
+    [
+     2012,
+     900
+    ],
+    [
+     2012,
+     1030
+    ],
+    [
+     1958,
+     1060
+    ]
+   ],
+   "auto": true
+  },
+  {
+   "label": "right far",
+   "group": "street",
+   "quad": [
+    [
+     2122,
+     850
+    ],
+    [
+     2146,
+     830
+    ],
+    [
+     2146,
+     1035
+    ],
+    [
+     2122,
+     1030
+    ]
+   ],
+   "auto": true
+  },
+  {
+   "label": "right red",
+   "group": "street",
+   "quad": [
+    [
+     2147,
+     800
+    ],
+    [
+     2170,
+     775
+    ],
+    [
+     2170,
+     1045
+    ],
+    [
+     2147,
+     1040
+    ]
+   ],
+   "auto": true
+  },
+  {
+   "label": "right brick",
+   "group": "street",
+   "quad": [
+    [
+     2173,
+     795
+    ],
+    [
+     2204,
+     770
+    ],
+    [
+     2204,
+     1035
+    ],
+    [
+     2173,
+     1030
+    ]
+   ],
+   "cols": [
+    [
+     0.36,
+     0.45
+    ],
+    [
+     0.66,
+     0.78
+    ]
+   ],
+   "rows": [
+    [
+     0.06,
+     0.19
+    ],
+    [
+     0.31,
+     0.45
+    ],
+    [
+     0.59,
+     0.75
+    ],
+    [
+     0.87,
+     0.99
+    ]
+   ]
+  },
+  {
+   "label": "right cream arches",
+   "group": "street",
+   "quad": [
+    [
+     2208,
+     825
+    ],
+    [
+     2298,
+     755
+    ],
+    [
+     2298,
+     1075
+    ],
+    [
+     2208,
+     1060
+    ]
+   ],
+   "cols": [
+    [
+     0.12,
+     0.18
+    ],
+    [
+     0.36,
+     0.43
+    ],
+    [
+     0.62,
+     0.69
+    ],
+    [
+     0.87,
+     0.965
+    ]
+   ],
+   "rows": [
+    [
+     0.03,
+     0.21
+    ],
+    [
+     0.37,
+     0.6
+    ],
+    [
+     0.75,
+     0.99
+    ]
+   ],
+   "tv": [
+    [
+     2,
+     1
+    ]
+   ]
+  },
+  {
+   "label": "shaftway house",
+   "group": "street",
+   "quad": [
+    [
+     2537,
+     760
+    ],
+    [
+     2912,
+     715
+    ],
+    [
+     2912,
+     1130
+    ],
+    [
+     2537,
+     1130
+    ]
+   ],
+   "cols": [
+    [
+     0.05,
+     0.165
+    ],
+    [
+     0.455,
+     0.585
+    ],
+    [
+     0.855,
+     0.99
+    ]
+   ],
+   "rows": [
+    [
+     0.03,
+     0.41
+    ],
+    [
+     0.67,
+     0.96
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.45
+   ]
+  },
+  {
+   "label": "red escape house",
+   "group": "street",
+   "quad": [
+    [
+     3025,
+     385
+    ],
+    [
+     3455,
+     430
+    ],
+    [
+     3455,
+     1150
+    ],
+    [
+     3025,
+     1150
+    ]
+   ],
+   "cols": [
+    [
+     0.01,
+     0.28
+    ],
+    [
+     0.5,
+     0.76
+    ]
+   ],
+   "rows": [
+    [
+     0.015,
+     0.085
+    ],
+    [
+     0.24,
+     0.385
+    ],
+    [
+     0.54,
+     0.7
+    ],
+    [
+     0.845,
+     0.99
+    ]
+   ],
+   "v": [
+    0.5
+   ],
+   "h": [
+    0.33,
+    0.66
+   ]
+  },
+  {
+   "label": "white col A",
+   "group": "street",
+   "quad": [
+    [
+     3612,
+     400
+    ],
+    [
+     3680,
+     445
+    ],
+    [
+     3680,
+     1075
+    ],
+    [
+     3612,
+     1075
+    ]
+   ],
+   "cols": [
+    [
+     0.03,
+     0.85
+    ]
+   ],
+   "rows": [
+    [
+     0.04,
+     0.13
+    ],
+    [
+     0.245,
+     0.35
+    ],
+    [
+     0.44,
+     0.56
+    ],
+    [
+     0.645,
+     0.765
+    ],
+    [
+     0.845,
+     0.99
+    ]
+   ],
+   "v": [
+    0.48
+   ],
+   "h": [
+    0.3
+   ]
+  },
+  {
+   "label": "white col B",
+   "group": "street",
+   "quad": [
+    [
+     3742,
+     500
+    ],
+    [
+     3784,
+     520
+    ],
+    [
+     3784,
+     1055
+    ],
+    [
+     3742,
+     1050
+    ]
+   ],
+   "cols": [
+    [
+     0.1,
+     0.83
+    ]
+   ],
+   "rows": [
+    [
+     0.02,
+     0.11
+    ],
+    [
+     0.21,
+     0.32
+    ],
+    [
+     0.44,
+     0.555
+    ],
+    [
+     0.65,
+     0.78
+    ],
+    [
+     0.87,
+     0.99
+    ]
+   ],
+   "v": [
+    0.48
+   ],
+   "h": [
+    0.3
+   ],
+   "tv": [
+    [
+     0,
+     2
+    ]
+   ]
+  },
+  {
+   "label": "tower white",
+   "group": "distant",
+   "quad": [
+    [
+     3708,
+     285
+    ],
+    [
+     3945,
+     265
+    ],
+    [
+     3945,
+     1000
+    ],
+    [
+     3708,
+     1000
+    ]
+   ],
+   "cols": {
+    "n": 11,
+    "from": -0.004,
+    "to": 1.019,
+    "fill": 0.53
+   },
+   "rows": {
+    "n": 28,
+    "from": -0.0103,
+    "to": 1.013,
+    "fill": 0.56
+   },
+   "fit": [
+    3850,
+    290,
+    3935,
+    900
+   ],
+   "back": 14,
+   "front": 4
+  },
+  {
+   "label": "tower brown",
+   "group": "distant",
+   "quad": [
+    [
+     3992,
+     610
+    ],
+    [
+     4024,
+     625
+    ],
+    [
+     4024,
+     1030
+    ],
+    [
+     3992,
+     1030
+    ]
+   ],
+   "cols": {
+    "n": 5,
+    "from": 0.055,
+    "to": 0.86,
+    "fill": 0.45
+   },
+   "rows": {
+    "n": 9,
+    "from": 0.14,
+    "to": 0.94,
+    "fill": 0.6
+   }
+  },
+  {
+   "label": "tower far right",
+   "group": "distant",
+   "quad": [
+    [
+     4072,
+     700
+    ],
+    [
+     4095,
+     700
+    ],
+    [
+     4095,
+     1000
+    ],
+    [
+     4072,
+     1000
+    ]
+   ],
+   "cols": {
+    "n": 3,
+    "from": 0.35,
+    "to": 1,
+    "fill": 0.85
+   },
+   "rows": {
+    "n": 16,
+    "from": 0.184,
+    "to": 1,
+    "fill": 0.8
+   }
+  },
+  {
+   "label": "tower far left A",
+   "group": "distant",
+   "quad": [
+    [
+     1,
+     720
+    ],
+    [
+     40,
+     720
+    ],
+    [
+     40,
+     1030
+    ],
+    [
+     1,
+     1030
+    ]
+   ],
+   "cols": {
+    "n": 6,
+    "from": 0.02,
+    "to": 0.98,
+    "fill": 0.8
+   },
+   "rows": {
+    "n": 18,
+    "from": 0.107,
+    "to": 1,
+    "fill": 0.8
+   }
+  },
+  {
+   "label": "tower far left B",
+   "group": "distant",
+   "quad": [
+    [
+     50,
+     750
+    ],
+    [
+     83,
+     750
+    ],
+    [
+     83,
+     990
+    ],
+    [
+     50,
+     990
+    ]
+   ],
+   "cols": {
+    "n": 3,
+    "from": 0.09,
+    "to": 0.93,
+    "fill": 0.8
+   },
+   "rows": [
+    [
+     0.02,
+     0.056999999999999995
+    ],
+    [
+     0.069,
+     0.10600000000000001
+    ],
+    [
+     0.11800000000000001,
+     0.155
+    ],
+    [
+     0.167,
+     0.20400000000000001
+    ],
+    [
+     0.216,
+     0.253
+    ],
+    [
+     0.265,
+     0.302
+    ],
+    [
+     0.31400000000000006,
+     0.35100000000000003
+    ],
+    [
+     0.38,
+     0.419
+    ],
+    [
+     0.429,
+     0.46799999999999997
+    ],
+    [
+     0.478,
+     0.517
+    ],
+    [
+     0.527,
+     0.5660000000000001
+    ],
+    [
+     0.5760000000000001,
+     0.6150000000000001
+    ],
+    [
+     0.625,
+     0.664
+    ],
+    [
+     0.674,
+     0.7130000000000001
+    ],
+    [
+     0.7230000000000001,
+     0.7620000000000001
+    ],
+    [
+     0.772,
+     0.811
+    ],
+    [
+     0.821,
+     0.86
+    ],
+    [
+     0.87,
+     0.909
+    ],
+    [
+     0.919,
+     0.9580000000000001
+    ]
+   ]
+  },
+  {
+   "label": "tower dark",
+   "group": "distant",
+   "quad": [
+    [
+     286,
+     300
+    ],
+    [
+     398,
+     300
+    ],
+    [
+     398,
+     690
+    ],
+    [
+     286,
+     690
+    ]
+   ],
+   "cols": {
+    "n": 9,
+    "from": 0,
+    "to": 1,
+    "fill": 0.7
+   },
+   "rows": {
+    "n": 20,
+    "from": 0,
+    "to": 1,
+    "fill": 0.55
+   },
+   "fit": [
+    290,
+    400,
+    316,
+    660
+   ]
+  },
+  {
+   "label": "glass block",
+   "group": "distant",
+   "quad": [
+    [
+     230,
+     705
+    ],
+    [
+     316,
+     718
+    ],
+    [
+     316,
+     815
+    ],
+    [
+     230,
+     805
+    ]
+   ],
+   "cols": [
+    [
+     0,
+     0.08
+    ],
+    [
+     0.097,
+     0.287
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.51,
+     0.69
+    ],
+    [
+     0.7,
+     0.895
+    ],
+    [
+     0.907,
+     1
+    ]
+   ],
+   "rows": [
+    [
+     0,
+     0.37
+    ],
+    [
+     0.41,
+     0.855
+    ],
+    [
+     0.89,
+     1
+    ]
+   ]
+  },
+  {
+   "label": "supertall",
+   "group": "distant",
+   "quad": [
+    [
+     2073,
+     835
+    ],
+    [
+     2102,
+     835
+    ],
+    [
+     2102,
+     975
+    ],
+    [
+     2073,
+     975
+    ]
+   ],
+   "cols": {
+    "n": 5,
+    "from": 0,
+    "to": 1,
+    "fill": 0.65
+   },
+   "rows": {
+    "n": 30,
+    "from": 0,
+    "to": 1,
+    "fill": 0.55
+   },
+   "face": "camera"
+  },
+  {
+   "label": "mid tower",
+   "group": "distant",
+   "quad": [
+    [
+     2023,
+     918
+    ],
+    [
+     2058,
+     918
+    ],
+    [
+     2058,
+     1000
+    ],
+    [
+     2023,
+     1000
+    ]
+   ],
+   "cols": {
+    "n": 6,
+    "from": 0,
+    "to": 1,
+    "fill": 0.6
+   },
+   "rows": {
+    "n": 13,
+    "from": 0,
+    "to": 1,
+    "fill": 0.55
+   },
+   "face": "camera"
+  }
+ ],
+ "smoke": {
+  "u": 0.5847,
+  "v": 0.3496,
+  "scale": 1.0,
+  "speed": 1.0,
+  "opacity": 0.5,
+  "windDrift": 1.0
+ },
+ "rain": {
+  "rainOpacity": 1.0,
+  "rainSpeed": 1.0
+ },
+ "clouds": {
+  "cloudSpeed": 1.0,
+  "cloudOpacity": 1.0
+ },
+ "wind": {
+  "azimuth_deg": 110
+ },
+ "window_islands": [
+  {
+   "id": 366,
+   "u": 0.51048,
+   "v": 0.4057,
+   "area_px": 29,
+   "w_px": 14,
+   "h_px": 10,
+   "toggle": true,
+   "natural": 0.002
+  },
+  {
+   "id": 380,
+   "u": 0.51036,
+   "v": 0.40981,
+   "area_px": 37,
+   "w_px": 15,
+   "h_px": 8,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 395,
+   "u": 0.51021,
+   "v": 0.41941,
+   "area_px": 186,
+   "w_px": 20,
+   "h_px": 26,
+   "toggle": true,
+   "natural": 0.002
+  },
+  {
+   "id": 522,
+   "u": 0.49944,
+   "v": 0.45587,
+   "area_px": 50,
+   "w_px": 4,
+   "h_px": 26,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 525,
+   "u": 0.49806,
+   "v": 0.45226,
+   "area_px": 15,
+   "w_px": 2,
+   "h_px": 8,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 526,
+   "u": 0.49672,
+   "v": 0.45436,
+   "area_px": 33,
+   "w_px": 3,
+   "h_px": 17,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 528,
+   "u": 0.49537,
+   "v": 0.45441,
+   "area_px": 15,
+   "w_px": 2,
+   "h_px": 12,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 542,
+   "u": 0.49807,
+   "v": 0.45744,
+   "area_px": 12,
+   "w_px": 3,
+   "h_px": 6,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 552,
+   "u": 0.49524,
+   "v": 0.45972,
+   "area_px": 5,
+   "w_px": 3,
+   "h_px": 3,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 553,
+   "u": 0.49632,
+   "v": 0.4609,
+   "area_px": 14,
+   "w_px": 2,
+   "h_px": 8,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 554,
+   "u": 0.4975,
+   "v": 0.46282,
+   "area_px": 25,
+   "w_px": 3,
+   "h_px": 17,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 555,
+   "u": 0.49351,
+   "v": 0.46128,
+   "area_px": 34,
+   "w_px": 6,
+   "h_px": 10,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 556,
+   "u": 0.49856,
+   "v": 0.46096,
+   "area_px": 13,
+   "w_px": 3,
+   "h_px": 6,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 559,
+   "u": 0.50081,
+   "v": 0.46126,
+   "area_px": 12,
+   "w_px": 3,
+   "h_px": 6,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 563,
+   "u": 0.49519,
+   "v": 0.46187,
+   "area_px": 5,
+   "w_px": 2,
+   "h_px": 4,
+   "toggle": true,
+   "natural": 0.007
+  },
+  {
+   "id": 577,
+   "u": 0.4939,
+   "v": 0.46509,
+   "area_px": 4,
+   "w_px": 2,
+   "h_px": 3,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 578,
+   "u": 0.49524,
+   "v": 0.46509,
+   "area_px": 3,
+   "w_px": 1,
+   "h_px": 3,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 579,
+   "u": 0.49634,
+   "v": 0.46509,
+   "area_px": 4,
+   "w_px": 2,
+   "h_px": 3,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 581,
+   "u": 0.49854,
+   "v": 0.46685,
+   "area_px": 15,
+   "w_px": 2,
+   "h_px": 8,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 582,
+   "u": 0.49971,
+   "v": 0.4675,
+   "area_px": 17,
+   "w_px": 2,
+   "h_px": 12,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 583,
+   "u": 0.50205,
+   "v": 0.46606,
+   "area_px": 10,
+   "w_px": 3,
+   "h_px": 5,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 585,
+   "u": 0.50079,
+   "v": 0.46691,
+   "area_px": 11,
+   "w_px": 3,
+   "h_px": 6,
+   "toggle": true,
+   "natural": 0.003
+  },
+  {
+   "id": 597,
+   "u": 0.4963,
+   "v": 0.46834,
+   "area_px": 3,
+   "w_px": 2,
+   "h_px": 2,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 598,
+   "u": 0.50203,
+   "v": 0.4686,
+   "area_px": 5,
+   "w_px": 3,
+   "h_px": 3,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 604,
+   "u": 0.50073,
+   "v": 0.47127,
+   "area_px": 6,
+   "w_px": 2,
+   "h_px": 4,
+   "toggle": true,
+   "natural": 0.005
+  },
+  {
+   "id": 608,
+   "u": 0.4976,
+   "v": 0.47127,
+   "area_px": 3,
+   "w_px": 2,
+   "h_px": 2,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 609,
+   "u": 0.49847,
+   "v": 0.47144,
+   "area_px": 4,
+   "w_px": 2,
+   "h_px": 3,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 611,
+   "u": 0.4963,
+   "v": 0.47282,
+   "area_px": 6,
+   "w_px": 2,
+   "h_px": 4,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 615,
+   "u": 0.49849,
+   "v": 0.475,
+   "area_px": 10,
+   "w_px": 2,
+   "h_px": 7,
+   "toggle": true,
+   "natural": 0.0
+  },
+  {
+   "id": 618,
+   "u": 0.49758,
+   "v": 0.47456,
+   "area_px": 5,
+   "w_px": 2,
+   "h_px": 4,
+   "toggle": true,
+   "natural": 0.0
+  }
+ ],
+ "anchors": {
+  "initial_view": {
+   "label": "Initial view (down Greene St)",
+   "u": 0.5,
+   "v": 0.5,
+   "dist_m": 201.27
+  },
+  "lamp_globe": {
+   "label": "Faulty streetlamp globe",
+   "u": 0.9053,
+   "v": 0.4718,
+   "radius_deg": 1.95,
+   "dist_m": 6.12
+  },
+  "lamp_spill": {
+   "label": "Lamp sidewalk spill",
+   "u": 0.888,
+   "v": 0.705,
+   "radius_m": 4.5,
+   "dist_m": 8.49
+  },
+  "signal_red": {
+   "label": "Traffic light - red",
+   "u": 0.939,
+   "v": 0.5127,
+   "radius_deg": 0.45,
+   "dist_m": 23.14
+  },
+  "signal_amber": {
+   "label": "Traffic light - amber",
+   "u": 0.939,
+   "v": 0.518,
+   "radius_deg": 0.45,
+   "dist_m": 23.15
+  },
+  "signal_green": {
+   "label": "Traffic light - green",
+   "u": 0.93905,
+   "v": 0.5231,
+   "radius_deg": 0.45,
+   "dist_m": 23.16
+  },
+  "ped_right": {
+   "label": "Pedestrian signal (u 0.95)",
+   "u": 0.9522,
+   "v": 0.5776,
+   "radius_deg": 0.75,
+   "quad": [
+    [
+     0.95063,
+     0.57495
+    ],
+    [
+     0.954,
+     0.57534
+    ],
+    [
+     0.95395,
+     0.58013
+    ],
+    [
+     0.95063,
+     0.57974
+    ]
+   ],
+   "dist_m": 17.41
+  },
+  "ped_left": {
+   "label": "Pedestrian signal (u 0.05)",
+   "u": 0.0428,
+   "v": 0.5783,
+   "radius_deg": 0.75,
+   "quad": [
+    [
+     0.04275,
+     0.5749
+    ],
+    [
+     0.04338,
+     0.57549
+    ],
+    [
+     0.04333,
+     0.58057
+    ],
+    [
+     0.04275,
+     0.58018
+    ]
+   ],
+   "dist_m": 17.42
+  },
+  "chimney_smoke": {
+   "label": "Rooftop chimney smoke",
+   "u": 0.5847,
+   "v": 0.3496,
+   "dist_m": 22.67
+  }
+ },
+ "masks_meta": {
+  "camera": {
+   "X": 2.147538376426091,
+   "Y": 687.2012398933977,
+   "Z": 693.0189896812312,
+   "Yaw": -90.99999495556064,
+   "Pitch": 0,
+   "Roll": 0,
+   "units": "cm",
+   "face_fov_deg": 104,
+   "face_resolution": 2560,
+   "rig": "Portfolio_Cameras/Cubemap/Cam_Cube_*"
+  },
+  "stitcher": {
+   "pano": "8192x4096 equirect 2:1, bilinear; masks nearest",
+   "centre_column": "Cam_Cube_Front (yaw -91)",
+   "longitude": "increases to the right",
+   "sequence_cut_order(frame->camera)": [
+    "Front",
+    "Right",
+    "Back",
+    "Left",
+    "Up",
+    "Down"
+   ],
+   "note": "LS_Cubemap_6Face cuts are Front,Right,Back,Left,Up,Down. An earlier stitch assumed Front,Left,Back,Right and was fixed; all shots and masks were re-stitched from the raw faces (no re-render).",
+   "validated": "old noon faces re-stitched -> mean abs diff 0.40/255 vs pano_cubemap_8k_noon.png"
+  },
+  "shots": [
+   {
+    "name": "01_morning",
+    "uds_time_of_day": 650.0,
+    "exposure_bias_manual": 14.0,
+    "exposure_note": "AEM_MANUAL auto_exposure_bias on all 6 cameras; HIGHER = BRIGHTER (not standard EV100 sign)",
+    "sun_elevation_deg": 6.49,
+    "toggle": "day ON / night OFF",
+    "file": "shots/01_morning_8k.png"
+   },
+   {
+    "name": "02_mid_morning",
+    "uds_time_of_day": 975.0,
+    "exposure_bias_manual": 13.0,
+    "exposure_note": "AEM_MANUAL auto_exposure_bias on all 6 cameras; HIGHER = BRIGHTER (not standard EV100 sign)",
+    "sun_elevation_deg": 46.06,
+    "toggle": "day ON / night OFF",
+    "file": "shots/02_mid_morning_8k.png"
+   },
+   {
+    "name": "03_noon",
+    "uds_time_of_day": 1300.0,
+    "exposure_bias_manual": 12.1,
+    "exposure_note": "AEM_MANUAL auto_exposure_bias on all 6 cameras; HIGHER = BRIGHTER (not standard EV100 sign)",
+    "sun_elevation_deg": 56.77,
+    "toggle": "day ON / night OFF",
+    "file": "shots/03_noon_8k.png"
+   },
+   {
+    "name": "04_afternoon",
+    "uds_time_of_day": 1530.0,
+    "exposure_bias_manual": 12.0,
+    "exposure_note": "AEM_MANUAL auto_exposure_bias on all 6 cameras; HIGHER = BRIGHTER (not standard EV100 sign)",
+    "sun_elevation_deg": 34.22,
+    "toggle": "day ON / night OFF",
+    "file": "shots/04_afternoon_8k.png"
+   },
+   {
+    "name": "05_golden",
+    "uds_time_of_day": 1760.0,
+    "exposure_bias_manual": 13.5,
+    "exposure_note": "AEM_MANUAL auto_exposure_bias on all 6 cameras; HIGHER = BRIGHTER (not standard EV100 sign)",
+    "sun_elevation_deg": 5.19,
+    "toggle": "day ON / night OFF",
+    "file": "shots/05_golden_8k.png"
+   },
+   {
+    "name": "06_blue_hour",
+    "uds_time_of_day": 1835.0,
+    "exposure_bias_manual": 13.6,
+    "exposure_note": "AEM_MANUAL auto_exposure_bias on all 6 cameras; HIGHER = BRIGHTER (not standard EV100 sign)",
+    "sun_elevation_deg": -4.55,
+    "toggle": "day OFF / night ON",
+    "file": "shots/06_blue_hour_8k.png"
+   },
+   {
+    "name": "07_night",
+    "uds_time_of_day": 2169.599962,
+    "exposure_bias_manual": 12.3,
+    "exposure_note": "AEM_MANUAL auto_exposure_bias on all 6 cameras; HIGHER = BRIGHTER (not standard EV100 sign)",
+    "sun_elevation_deg": -45.5,
+    "toggle": "day OFF / night ON",
+    "file": "shots/07_night_8k.png"
+   }
+  ],
+  "night_window_delta": {
+   "common": "UDS time 2169.599962, exposure 12.3, day OFF / night ON, Cloud Speed temporarily 0",
+   "07_night_win_off": "MPC_WindowLighting world instance: Global_Window_Emissive_Mult=0, Lit_Ratio=0; the 16 visible WinEm_* actors hidden (hidden_in_game + component visibility); 82 already-hidden WinEm_* untouched; no PL_Apt_* actors exist",
+   "07_night_win_all_on": "MPC world instance Lit_Ratio=1.0, Global_Window_Emissive_Mult=1.0; the 16 visible WinEm_* shown as original; the 82 originally hidden WinEm_* NOT unhidden",
+   "07_night": "MPC at asset defaults (Lit_Ratio 0.7, mult 1.0), WinEm as original",
+   "restoration": "MPC instance values reset to asset defaults; WinEm restored from manifest; asset on disk never edited",
+   "caveat": "UDS clouds drift between renders even at Cloud Speed 0, so the sky differs frame to frame; the window map masks sky (dilated 3px). Wall spill and a few merged window grids form large islands."
+  },
+  "depth": {
+   "files": [
+    "mask_depth_16bit.png",
+    "mask_depth_rg.png"
+   ],
+   "distance": "radial Euclidean from camera, metres",
+   "max_m": 520.0,
+   "encoding": "linear",
+   "decode_16bit": "if v==65535: sky; else metres = v/65534*520.0",
+   "rg_png": "R=high byte, G=low byte of the same 16-bit value, B=255 if sky else 0 (8-bit RGB, nearest)",
+   "resolution": [
+    4096,
+    2048
+   ],
+   "source": "temporary post-process material (replacing tonemapper) packing SceneDepth cm*16 into 24 bits, inverse-sRGB compensated for the PNG output; deleted/never saved",
+   "validation": "vs old mask_depth_16bit: median abs diff 5 mm"
+  },
+  "mask_sky": "255 = no SceneDepth (UDS sky), 0 = any geometry incl. V2_S_*; rendered 8192x4096 then 2x2 box to 4096x2048",
+  "mask_ground": "normal Z>0.35 and reconstructed world Z<40cm; known leaks: interior floors seen through glass doors (e.g. 150 Greene red doors); IoU vs old ground mask 0.981",
+  "mask_foliage": "base-colour test on GBuffer base colour (linear): g>1.15r, g>1.8b, g>=8 (/255), world Z>40cm. Street-tree leaves are default-lit M_Plant merged into SM_Street_Props, so no shading-model/actor split was possible. Canopies captured, trunks excluded. Also catches houseplant leaves and a few green street-name signs.",
+  "window_map": {
+   "files": [
+    "window_diff_4k.webp",
+    "mask_window_ids.png",
+    "windows_meta.json"
+   ],
+   "see": "windows_meta.json"
+  },
+  "toggle_rule": "day: restore original per-actor state; night: forced off. Per actor: SetActorHiddenInGame, component SetVisibility(propagate), CastShadow, lights bAffectsWorld; originally hidden actors never re-enabled."
+ },
+ "build": "768c2e4929",
+ "carLights": {
+  "carLightsOpacity": 1.0,
+  "camera_height_m": 6.92,
+  "lamp_height_m": 0.75,
+  "cars": [
+   {
+    "id": "navy_sedan",
+    "type": "taillight",
+    "intensity": 0.85,
+    "width_m": 0.055,
+    "spill_intensity": 0.5,
+    "lamps": [
+     [
+      [
+       0.53854,
+       0.6986
+      ],
+      [
+       0.54564,
+       0.70097
+      ]
+     ],
+     [
+      [
+       0.5603,
+       0.69675
+      ],
+      [
+       0.56537,
+       0.69282
+      ]
+     ]
+    ],
+    "spill": [
+     0.55383,
+     0.72001
+    ]
+   },
+   {
+    "id": "teal_sedan",
+    "type": "parking",
+    "intensity": 0.6,
+    "width_m": 0.055,
+    "spill_intensity": 0.35,
+    "lamps": [
+     [
+      [
+       0.47815,
+       0.5771
+      ],
+      [
+       0.48018,
+       0.57752
+      ]
+     ],
+     [
+      [
+       0.48604,
+       0.57762
+      ],
+      [
+       0.48833,
+       0.5772
+      ]
+     ]
+    ],
+    "spill": [
+     0.48324,
+     0.58846
+    ]
+   },
+   {
+    "id": "far_red_hatch",
+    "type": "taillight",
+    "intensity": 0.8,
+    "width_m": 0.1,
+    "spill_intensity": 0.4,
+    "lamps": [
+     [
+      [
+       0.50712,
+       0.52864
+      ],
+      [
+       0.50755,
+       0.52869
+      ]
+     ],
+     [
+      [
+       0.51024,
+       0.52824
+      ],
+      [
+       0.51065,
+       0.52814
+      ]
+     ]
+    ],
+    "spill": [
+     0.50885,
+     0.53407
+    ]
+   },
+   {
+    "id": "blue_coupe",
+    "type": "headlight",
+    "color_k": 4200,
+    "intensity": 0.75,
+    "width_m": 0.055,
+    "spill_intensity": 0.95,
+    "lamps": [
+     [
+      [
+       0.09418,
+       0.84441
+      ],
+      [
+       0.11481,
+       0.84543
+      ]
+     ],
+     [
+      [
+       0.14523,
+       0.81965
+      ],
+      [
+       0.14591,
+       0.80814
+      ]
+     ]
+    ],
+    "spill": [
+     0.15175,
+     0.85379
+    ]
+   },
+   {
+    "id": "peeking_white",
+    "type": "headlight",
+    "color_k": 3500,
+    "intensity": 1.1,
+    "width_m": 0.1,
+    "spill_intensity": 0.8,
+    "lamps": [
+     [
+      [
+       0.93745,
+       0.58164
+      ],
+      [
+       0.93857,
+       0.5806
+      ]
+     ]
+    ],
+    "spill": [
+     0.9416,
+     0.58454
+    ]
+   },
+   {
+    "id": "box_truck",
+    "type": "hazard",
+    "intensity": 0.8,
+    "width_m": 0.09,
+    "spill_intensity": 0.3,
+    "lamps": [
+     [
+      [
+       0.4886,
+       0.54882
+      ],
+      [
+       0.4892,
+       0.54893
+      ]
+     ],
+     [
+      [
+       0.49603,
+       0.54893
+      ],
+      [
+       0.49678,
+       0.54902
+      ]
+     ]
+    ],
+    "spill": [
+     0.49265,
+     0.55082
+    ]
+   }
+  ]
+ }
+}
