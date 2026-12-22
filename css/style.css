@@ -9,7 +9,7 @@
 html, body { height: 100%; overflow: hidden; background: #0b0d12; color: var(--ink);
   font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overscroll-behavior: none; }
 body { height: 100vh; height: 100dvh; }
-#view { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block;
+#view { position: fixed; inset: 0; width: 100vw; width: 100dvw; height: 100vh; height: 100dvh; display: block;
   touch-action: none; cursor: grab; outline: none; -webkit-user-select: none; user-select: none; }
 #view:active { cursor: grabbing; }
 body.calibrating #view { cursor: crosshair; }
@@ -40,6 +40,7 @@ body.calibrating #view { cursor: crosshair; }
 .btn:focus-visible, .seg button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px; }
 .icon { width: 44px; padding: 0; flex: none; }
+#rainBtn { min-width: 64px; text-align: center; }     /* wide enough for "Clear", so the bar never shifts */
 
 #timeline { flex: 1; min-width: 0; padding: 0 8px; }
 #time { width: 100%; height: 28px; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; display: block; }
@@ -52,6 +53,8 @@ body.calibrating #view { cursor: crosshair; }
 #time::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; }
 #stops { display: flex; justify-content: space-between; margin: 0 2px; }
 #stops span { width: 0; display: flex; justify-content: center; white-space: nowrap; font-size: 10px; color: var(--dim); }
+#stops span { cursor: pointer; }
+#stops span:hover { color: var(--ink); }
 #stops span:first-child { justify-content: flex-start; }
 #stops span:last-child { justify-content: flex-end; }
 
@@ -84,6 +87,21 @@ body.calibrating #view { cursor: crosshair; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .narrow-only, .sheet-only { display: none; }
+
+/* fullscreen: floats above the right end of the dock, one tap away at every size */
+#fullBtn { position: absolute; right: 0; bottom: calc(100% + 8px); display: grid; place-items: center;
+  background: var(--glass); border-color: var(--edge); border-radius: 12px; touch-action: manipulation;
+  backdrop-filter: blur(16px) saturate(130%); -webkit-backdrop-filter: blur(16px) saturate(130%);
+  -webkit-tap-highlight-color: transparent; }
+#fullBtn:hover { background: rgba(40, 45, 58, 0.7); }
+#fullBtn:active { transform: scale(0.92); }
+#fullBtn[aria-pressed="true"] { background: rgba(14, 17, 24, 0.72); border-color: rgba(242, 192, 120, 0.55); color: #ffe4bf; }
+#fullBtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#fullBtn .contract, #fullBtn[aria-pressed="true"] .expand { display: none; }
+#fullBtn[aria-pressed="true"] .contract { display: block; }
+#inspectBar:not([hidden]) ~ #fullBtn, #controls:not([hidden]) ~ #fullBtn,
+body.calibrating #fullBtn, body:has(dialog[open]) #fullBtn { display: none; }
+body.immersive #title, body.immersive #info { display: none; }
 
 /* top-right info pills and their modals */
 #info { position: fixed; top: calc(14px + var(--safe-t)); right: calc(14px + var(--safe-r)); display: flex; gap: 8px; }
@@ -152,7 +170,7 @@ dialog::backdrop { background: rgba(5, 7, 11, 0.62); backdrop-filter: blur(4px);
   #dock .btn { padding: 0 8px; }
   #timeline { padding: 0 4px; }
   #stops span { font-size: 0; }
-  #stops span::after { content: "•"; font-size: 9px; }
+  #stops span::after { content: "•"; font-size: 9px; padding: 4px 8px; margin: -4px -8px; }
   #controls { align-self: stretch; max-width: none; }
   #controls > #inspectBtn2 { flex-basis: 100%; }
   .keys { display: none; }
