@@ -80,7 +80,7 @@
     fov: innerWidth < innerHeight ? 86 : 72
   });
   const state = Object.assign(home(), {
-    time: clamp(num('t', 0), 0, 6), goal: null, playing: false, rain: params.get('rain') === '1',
+    time: clamp(num('t', 6), 0, 6), goal: null, playing: false, rain: params.get('rain') === '1',
     rainAmount: params.get('rain') === '1' ? 1 : 0,
     liveWindows: true, smoke, lensAmount: params.get('rain') === '1' ? 1 : 0, sway: !reduced, mode: clamp(num('mode', 0), 0, 5), overlay: params.get('overlay') !== '0',
     anchors, carLights, calibrating: false
@@ -106,7 +106,11 @@
   $('stops').innerHTML = SHORT.map(n => `<span>${n}</span>`).join('');
 
   const press = (el, on) => el.setAttribute('aria-pressed', String(on));
+  /* launch: auto-play starts with a hold on Night; any pause cancels it, so a later Play just resumes */
+  const LAUNCH_HOLD_MS = 3000;
+  let holdUntil = null;
   function setPlaying(on) {
+    holdUntil = null;
     state.playing = on;
     state.goal = null;
     press($('playBtn'), on);
@@ -114,12 +118,20 @@
     $('playBtn').setAttribute('aria-label', on ? 'Pause timelapse' : 'Play timelapse');
     if (!on && state.time > 6) state.goal = state.time > 6.5 ? 7 : 6;
   }
-  function goTo(t) { setPlaying(false); state.goal = clamp(t, 0, 6); if (state.time > 6) state.time = 6; }
+  function goTo(t) {
+    setPlaying(false);
+    if (state.time > 6) state.time = state.time > 6.5 ? 0 : 6;   // inside the Night -> Morning wrap
+    state.goal = clamp(t, 0, 6);
+  }
+  /* a hand on the slider: stop where the picture is, with no glide to fight the drag */
+  function grabTime() { setPlaying(false); state.goal = null; }
   function setRain(on) {
     state.rain = on;
     press($('rainBtn'), on);
-    $('rainBtn').textContent = on ? 'Rain' : 'Clear';
-    $('rainBtn').setAttribute('aria-label', 'Weather: ' + (on ? 'rain' : 'clear'));
+    /* the label names what a click will do */
+    $('rainBtn').textContent = on ? 'Clear' : 'Rain';
+    $('rainBtn').setAttribute('aria-label', on ? 'Clear rain' : 'Enable rain');
+    $('rainBtn').title = on ? 'Clear weather' : 'Turn rain on';
   }
 
   const stats = config.stats, depth = config.depth, win = config.windows;
@@ -169,7 +181,14 @@
   }
 
   $('playBtn').onclick = () => setPlaying(!state.playing);
-  slider.oninput = () => { setPlaying(false); state.goal = null; state.time = +slider.value; };
+  for (const type of ['pointerdown', 'mousedown', 'touchstart']) slider.addEventListener(type, grabTime, { passive: true });
+  slider.addEventListener('keydown', e => { if (/^(Arrow|Page|Home|End)/.test(e.key)) grabTime(); });
+  slider.oninput = slider.onchange = () => { grabTime(); state.time = +slider.value; };
+  $('stops').addEventListener('pointerdown', e => { if (e.target !== e.currentTarget) grabTime(); });
+  $('stops').onclick = e => {
+    const i = [...$('stops').children].indexOf(e.target);
+    if (i >= 0) goTo(i);
+  };
   $('rainBtn').onclick = () => setRain(!state.rain);
   $('inspectBtn').onclick = $('inspectBtn2').onclick = () => showInspect($('inspectBar').hidden);
   $('controlsBtn').onclick = () => showControls($('controls').hidden);
@@ -181,12 +200,38 @@
     press($('soundBtn'), on);
   };
   $('resetBtn').onclick = () => Object.assign(state, home());
+  /* Fullscreen: the native API (standard or webkit) where it works; otherwise an immersive mode
+     that drops the title and info pills (iPhone Safari, iframes without allow="fullscreen"). */
   const root = document.documentElement;
-  $('fullBtn').hidden = !root.requestFullscreen;
-  $('fullBtn').onclick = () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else root.requestFullscreen().catch(() => {});
-  };
+  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+  let immersive = false;
+  function syncFullscreen() {
+    const on = immersive || !!fsElement(), label = on ? 'Exit fullscreen' : 'Enter fullscreen';
+    document.body.classList.toggle('immersive', immersive);
+    press($('fullBtn'), on);
+    $('fullBtn').setAttribute('aria-label', label);
+    $('fullBtn').title = label;
+  }
+  function setImmersive(on) { immersive = on && !fsElement(); syncFullscreen(); }
+  function toggleFullscreen() {
+    if (fsElement()) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch(() => {});
+      return;
+    }
+    if (immersive) return setImmersive(false);
+    const request = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!request || !(document.fullscreenEnabled ?? document.webkitFullscreenEnabled)) return setImmersive(true);
+    try {
+      const asked = request.call(root);
+      if (asked) asked.catch(() => setImmersive(true));
+      else setTimeout(() => setImmersive(true), 600);   // prefixed call: no promise, may do nothing
+    } catch (e) { setImmersive(true); }
+  }
+  $('fullBtn').onclick = toggleFullscreen;
+  for (const p of ['', 'webkit']) {
+    document.addEventListener(p + 'fullscreenchange', () => { immersive = false; syncFullscreen(); });
+    document.addEventListener(p + 'fullscreenerror', () => setImmersive(true));
+  }
   setRain(state.rain);
   const startOverlay = state.overlay;
   setMode(state.mode);
@@ -297,7 +342,7 @@
     else if (e.key === '.') goTo(Math.floor((state.goal ?? state.time) + 1));
     else if (e.key === '+' || e.key === '=') zoom(0.9);
     else if (e.key === '-') zoom(1.1);
-    else if (e.key === 'Escape') { if (draft) return endDraft('quad cancelled'); showControls(false); showInspect(false); setCalibrating(false); }
+    else if (e.key === 'Escape') { if (draft) return endDraft('quad cancelled'); showControls(false); showInspect(false); setCalibrating(false); setImmersive(false); }
   });
   addEventListener('keyup', e => held.delete(e.key));
   addEventListener('blur', () => held.clear());
@@ -547,8 +592,13 @@
   function frame(ms) {
     const dt = clamp((ms - last) / 1000, 0, 0.1), now = ms / 1000;
     last = ms;
-    if (state.playing) state.time = (state.time + dt / 4.5) % 7;
-    else if (state.goal !== null) {
+    const moving = state.playing || state.goal !== null;
+    if (state.playing) {
+      if (holdUntil === null || ms >= holdUntil) {
+        holdUntil = null;
+        state.time = (state.time + dt / 4.5) % 7;      // 6 -> 7 cross-fades Night into Morning
+      }
+    } else if (state.goal !== null) {
       const d = state.goal - state.time;
       state.time += clamp(d, -dt * 1.6, dt * 1.6);
       if (Math.abs(d) < 0.001) { state.time = state.goal % 7; state.goal = null; }
@@ -565,7 +615,7 @@
       if (Math.abs(vel[0]) + Math.abs(vel[1]) < 0.01) vel = [0, 0];
     }
     engine.render(state, now, dt);
-    if (state.playing || state.goal !== null) slider.value = Math.min(state.time, 6);
+    if (moving) slider.value = Math.min(state.time, 6);   // includes the frame a glide lands on
     const label = state.time > 6.5 ? NAMES[0] : NAMES[Math.min(6, Math.round(state.time))];
     if (label !== labelShown) {
       labelShown = $('timeLabel').textContent = label;
@@ -578,7 +628,13 @@
     requestAnimationFrame(frame);
   }
   slider.value = state.time;
-  requestAnimationFrame(frame);
+  requestAnimationFrame(ms => {
+    if (!params.has('t')) {             // ?t= is a deep link to a still frame
+      setPlaying(true);
+      holdUntil = ms + LAUNCH_HOLD_MS;
+    }
+    frame(ms);
+  });
   /* used by info.js before it opens a modal */
   const quiet = () => {
     showControls(false); showInspect(false); setCalibrating(false);
