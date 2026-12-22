@@ -53,7 +53,6 @@ uniform float uWinOff, uWinLit;      // how far an off window dims, and the opac
 uniform int uQuadCount;
 uniform vec4 uQuadBox[48];           // uMin, vMin, uMax, vMax relative to the first corner
 uniform highp sampler2D uQuads;      // one row per quad, 6 RGBA32F texels
-uniform vec4 uSigR, uSigA, uSigG;    // xyz direction, w angular radius
 uniform vec2 uPed[8];                // aperture corners TL,TR,BR,BL of the two walk signals (uv)
 uniform vec3 uPedState;              // hand lit, walking figure lit, unused
 uniform vec4 uHalo[8];               // streetlamp globes: direction xyz, distance in metres
@@ -63,7 +62,17 @@ uniform vec4 uLampA[12], uLampB[12]; // lens segment ends: direction xyz; A.w ra
 uniform vec4 uLampC[12];             // colour, intensity (0 = unused)
 uniform vec4 uPool[6], uPoolC[6];    // light on the road: centre x,z and axis; colour, intensity
 uniform vec2 uCarH;                  // camera and lamp height above the road
+uniform vec4 uBeam[3], uBeamC[3], uBeamS[3];  // forward headlights: bumper x,z + heading; colour, intensity; height, scale, bounce, throw
+uniform highp sampler2D uRefl;       // rain reflections, one row per light: mirrored az, el, width, distance | colour, stretch
+uniform int uReflCount;
+uniform float uCamH, uRipple, uBreakup;
 uniform vec3 uSig;                   // red, amber, green intensity
+uniform vec2 uSigUv[6];              // red, amber, green lens centres of the two vehicle heads
+uniform vec2 uHouse[8];              // their yellow casings, TL,TR,BR,BL (uv)
+uniform vec4 uHouseBox[2];           // uMin, vMin, uMax, vMax: canopy sway stays out of here
+uniform float uHouseDist;
+uniform float uSwayT, uGustT;        // sway and gust clocks, run faster in rain
+uniform float uWindRain, uGust;      // rain sway multiplier, gust strength
 uniform vec3 uTvColor;
 uniform int uMode;                   // 0 beauty 1 sky 2 depth 3 ground 4 foliage 5 window ids
 uniform float uMapAlpha;
@@ -103,6 +112,81 @@ float pnoise(vec2 p, float period){
   return mix(mix(hash(vec2(x0,i.y)), hash(vec2(x1,i.y)), f.x), mix(hash(vec2(x0,i.y+1.0)), hash(vec2(x1,i.y+1.0)), f.x), f.y);
 }
 
+/* pano pixels from a to uv, across the seam */
+vec2 panoPx(vec2 uv, vec2 a){ return vec2(fract(uv.x - a.x + 0.5) - 0.5, uv.y - a.y)*vec2(4096.0, 2048.0); }
+vec2 invBilinear(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d);
+/* leaves and poles in front of a signal head are at another depth */
+bool atHead(vec2 uv){ return abs(metres(rawDepth(uv)) - uHouseDist) < 1.2; }
+/* the same test blended over four texels, so a lens cut off by leaves has no stair steps */
+float headCover(vec2 uv){
+  vec2 t = uv*vec2(4096.0, 2048.0) - 0.5, i = floor(t), f = t - i;
+  vec4 s = vec4(0.0);
+  for(int k=0;k<4;k++) s[k] = atHead((i + vec2(k & 1, k >> 1) + 0.5)/vec2(4096.0, 2048.0)) ? 1.0 : 0.0;
+  return mix(mix(s.x, s.y, f.x), mix(s.z, s.w, f.x), f.y);
+}
+/* position inside a yellow casing and which head it is; x = -1 outside */
+vec3 houseAt(vec2 uv){
+  for(int k=0;k<2;k++){
+    int o = k*4;
+    vec2 p = panoPx(uv, uHouse[o]);
+    if(abs(p.x) > 40.0 || abs(p.y) > 60.0) continue;
+    vec2 q = invBilinear(p, vec2(0.0), panoPx(uHouse[o+1], uHouse[o]), panoPx(uHouse[o+2], uHouse[o]), panoPx(uHouse[o+3], uHouse[o]));
+    if(q.x >= 0.0 && atHead(uv)) return vec3(q, float(k));
+  }
+  return vec3(-1.0);
+}
+/* The render was made with the green lamps lit, so green light is baked into the lower casings and
+   the lenses. Whatever on a lower casing is greener than the clean yellow of the upper wall takes
+   that wall's hue (brightness, and so the shading, is kept); with green off the lens is closed too. */
+vec3 signalFix(vec3 c, vec2 uv, float m){
+  vec3 h = houseAt(uv);
+  float off = 1.0 - uSig.z;
+  if(h.x >= 0.0){
+    vec2 ref = mix(mix(uHouse[0], uHouse[1], 0.85), mix(uHouse[3], uHouse[2], 0.85), 0.36);
+    vec3 wall = panoMix(ref, m);
+    float excess = c.g - c.r*wall.g/max(wall.r, 0.05);
+    float w = smoothstep(0.38, 0.52, h.y) * smoothstep(-0.01, 0.035, excess);
+    vec3 clean = wall/max(luma(wall), 0.05) * luma(c) * (0.96 - 0.55*clamp(excess, 0.0, 0.3));
+    c = mix(c, clean, w * mix(0.35, 1.0, off));
+  }
+  /* each closed green lens is the unlit amber lens of the near head: same size, rim and dark glass */
+  if(off > 0.0){
+    for(int k=0;k<2;k++){
+      vec2 g = uSigUv[k*3+2];
+      vec2 e = panoPx(uv, g)/vec2(4.9, 4.3);
+      float box = max(abs(e.x), abs(e.y));
+      if(box < 1.15){
+        vec3 hole = panoMix(uv - (g - uSigUv[1]), m);
+        /* the baked lamp's own mint pixels carry the background's depth here and there */
+        float mint = smoothstep(0.03, 0.09, c.g - c.r) * smoothstep(-0.05, 0.02, c.b - c.r) * smoothstep(0.14, 0.24, luma(c));
+        c = mix(c, hole, (1.0 - smoothstep(0.85, 1.15, box)) * max(headCover(uv), mint) * off);
+      }
+    }
+  }
+  return c;
+}
+/* a lit lens: domed glass set back under its visor, and its bounce on the casing */
+vec3 signalLens(vec3 c, vec2 uv, vec2 centre, vec3 tint, float on, float pxTex){
+  if(on <= 0.0) return c;
+  vec2 e = panoPx(uv, centre)/vec2(3.8, 3.4);
+  float d = length(e);
+  if(d > 5.0) return c;
+  on *= headCover(uv);
+  if(houseAt(uv).x >= 0.0){                                   /* bezel around the lens catches its light */
+    float k = exp(-pow((d - 1.35)/0.45, 2.0)) * (0.35 + 0.65*smoothstep(0.35, -0.55, e.y));
+    c = mix(c, c*(0.55 + 0.75*tint) + tint*0.09, k*on*0.55);
+  }
+  float aa = max(pxTex/4.0, 0.09);
+  vec3 body = tint * (0.46 + 0.50*max(1.0 - d*d, 0.0)) + mix(tint, vec3(1.0), 0.5)*exp(-d*d*4.5)*0.26;
+  body *= 1.0 - 0.46*smoothstep(-0.05, 0.85, -e.y);           /* visor shadow */
+  body = mix(body, tint*0.16, smoothstep(0.60, 1.0, d));      /* recessed dark edge */
+  body += vec3(0.30, 0.28, 0.26) * exp(-dot(e - vec2(-0.30, -0.20), e - vec2(-0.30, -0.20))*24.0);
+  body *= 1.0 + (hash(floor(uv*vec2(4096.0, 2048.0)*1.5)) - 0.5)*0.08;
+  c = mix(c, body, (1.0 - smoothstep(1.0 - aa*1.5, 1.0 + aa*1.5, d)) * on);
+  c *= 1.0 - 0.42*on*exp(-pow((d - 1.10)/0.20, 2.0))*smoothstep(0.15, 0.75, -e.y);   /* visor lip */
+  return c + tint * exp(-d*d*0.35) * (0.035 + 0.05*uNightGlow) * on;
+}
+
 vec3 uvToDir(vec2 p){
   float lon = (p.x - 0.5)*2.0*PI, lat = (0.5 - p.y)*PI;
   return vec3(cos(lat)*sin(lon), sin(lat), -cos(lat)*cos(lon));
@@ -131,13 +215,18 @@ float capsule(vec2 p, vec2 a, vec2 b, float r){
   return length(pa - ba*clamp(dot(pa, ba)/dot(ba, ba), 0.0, 1.0)) - r;
 }
 /* NYC symbols on a unit square, y up */
+float box2(vec2 p, vec2 lo, vec2 hi, float r){
+  vec2 d = abs(p - (lo + hi)*0.5) - (hi - lo)*0.5 + r;
+  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
+}
+/* the raised hand: four straight fingers with dark gaps, an angled thumb, a flat palm base */
 float handShape(vec2 p){
-  float d = capsule(p, vec2(0.47,0.25), vec2(0.55,0.42), 0.15);
-  d = min(d, capsule(p, vec2(0.37,0.42), vec2(0.34,0.76), 0.048));
-  d = min(d, capsule(p, vec2(0.48,0.45), vec2(0.47,0.86), 0.048));
-  d = min(d, capsule(p, vec2(0.59,0.45), vec2(0.60,0.83), 0.048));
-  d = min(d, capsule(p, vec2(0.68,0.42), vec2(0.72,0.72), 0.045));
-  return min(d, capsule(p, vec2(0.45,0.30), vec2(0.23,0.52), 0.055));
+  float d = box2(p, vec2(0.28, 0.0), vec2(0.82, 0.42), 0.035);
+  d = min(d, box2(p, vec2(0.280, 0.30), vec2(0.384, 0.84), 0.045));
+  d = min(d, box2(p, vec2(0.426, 0.30), vec2(0.530, 1.00), 0.045));
+  d = min(d, box2(p, vec2(0.572, 0.30), vec2(0.676, 0.95), 0.045));
+  d = min(d, box2(p, vec2(0.718, 0.30), vec2(0.820, 0.78), 0.045));
+  return min(d, capsule(p, vec2(0.33, 0.12), vec2(0.09, 0.47), 0.068));
 }
 float walkShape(vec2 p){
   float d = length(p - vec2(0.56,0.84)) - 0.08;
@@ -148,42 +237,60 @@ float walkShape(vec2 p){
   d = min(d, capsule(p, vec2(0.55,0.66), vec2(0.73,0.52), 0.035));
   return min(d, capsule(p, vec2(0.53,0.66), vec2(0.33,0.54), 0.035));
 }
-/* The signal face inside its aperture. k = 0 is the front-facing box (blank in the render, so an
-   LED matrix is drawn); k = 1 is seen edge-on, so only its own rendered pixels are relit. */
+/* The signal face inside its aperture. k = 0 is the front-facing box (blank cream in the render, so
+   the whole face is drawn); k = 1 is seen edge-on, so only its own rendered pixels are relit. */
 vec3 pedSignal(vec3 col, vec2 uv, int k, float pxRad){
   int o = k*4;
   vec2 a = uPed[o], S = vec2(4096.0, 2048.0);
   vec2 p = vec2(fract(uv.x - a.x + 0.5) - 0.5, uv.y - a.y)*S;
   vec2 b = (uPed[o+1] - a)*S, c = (uPed[o+2] - a)*S, d = (uPed[o+3] - a)*S;
   float w = max(length(b), 1.0), h = max(length(d), 1.0);
-  if(length(p - (b + d)*0.5) > 2.0*(w + h)) return col;
-  vec2 q = invBilinear(p, vec2(0.0), b, c, d);
-  if(q.x < 0.0) return col;                            /* never outside the dark rim */
+  if(length(p - (b + c + d)*0.25) > 2.0*(w + h)) return col;
   float pxTex = pxRad/(2.0*PI/4096.0);                 /* screen pixel, in pano pixels */
-  vec2 soft = vec2(pxTex/w, pxTex/h);
-  vec2 e = smoothstep(vec2(0.0), max(soft*1.2, vec2(0.03)), min(q, 1.0 - q));
-  float inside = e.x*e.y;
   float handOn = uPedState.x, walkOn = uPedState.y;
-  vec3 orange = vec3(1.0, 0.40, 0.05), white = vec3(0.90, 0.95, 1.0);
+  vec3 red = vec3(0.851, 0.220, 0.0), hot = vec3(1.0, 0.302, 0.031), white = vec3(0.88, 0.93, 0.98);
+  float dim = mix(1.0, 0.86, uAmbient);                 /* glass haze by day */
   if(k == 1){
+    vec2 q = invBilinear(p, vec2(0.0), b, c, d);
+    if(q.x < 0.0) return col;
+    vec2 soft = max(vec2(pxTex/w, pxTex/h)*1.2, vec2(0.08));
+    vec2 e = smoothstep(vec2(0.0), soft, min(q, 1.0 - q));
     float lamp = smoothstep(0.25, 0.75, luma(col));
-    vec3 lit = col*0.16 + (orange*handOn + white*walkOn)*(0.25 + 0.75*lamp);
-    return mix(col, lit, inside*mix(0.45, 0.9, lamp));
+    vec3 lit = col*0.14 + vec3(0.035, 0.024, 0.018) + (mix(red, hot, lamp)*handOn + white*walkOn)*(0.18 + 0.68*lamp)*dim;
+    return mix(col, lit, e.x*e.y*mix(0.55, 0.92, lamp));
   }
-  /* dark glass with a trace of the reflection the render had */
-  vec3 face = vec3(0.028, 0.024, 0.022) + vec3(0.05, 0.05, 0.06)*luma(col)*(0.4 + 0.6*q.y);
-  float aspect = w/h;
-  vec2 sq = vec2((q.x - 0.5)*aspect/0.92 + 0.5, (0.5 - q.y)/0.92 + 0.5);
-  float blur = max(soft.y, 0.012);
-  float hand = 1.0 - smoothstep(-blur, blur, handShape(sq));
-  float walk = 1.0 - smoothstep(-blur, blur, walkShape(sq));
-  vec2 cell = vec2(q.x*26.0*aspect/1.4, q.y*20.0);
-  float dots = 1.0 - smoothstep(0.30, 0.52, length(fract(cell) - 0.5));
-  float dotMix = mix(1.0, 0.35 + 0.95*dots, clamp(1.0 - soft.y*20.0*1.3, 0.0, 1.0));   /* fade before aliasing */
-  face += vec3(0.05, 0.022, 0.006)*hand*dots*(1.0 - handOn);          /* unlit LEDs still show faintly */
-  face += orange*(hand*dotMix*1.15 + exp(-max(handShape(sq), 0.0)*14.0)*0.20)*handOn;
-  face += white*(walk*dotMix + exp(-max(walkShape(sq), 0.0)*14.0)*0.14)*walkOn;
-  face *= 0.86 + 0.14*smoothstep(0.0, 0.25, min(q.y, 1.0));           /* shadow under the hood */
+  /* grow the quad by most of a texel: the blank face bleeds that far into the rim */
+  vec2 mid = (b + c + d)*0.25, grow = vec2(1.0 + 1.5/w, 1.0 + 1.5/h);
+  vec2 A = mid - mid*grow, B = mid + (b - mid)*grow, C = mid + (c - mid)*grow, D = mid + (d - mid)*grow;
+  vec2 q = invBilinear(p, A, B, C, D);
+  if(q.x < 0.0) return col;
+  float gw = w + 1.5, gh = h + 1.5;
+  vec2 px = min(q, 1.0 - q)*vec2(gw, gh);              /* distance to the frame, pano pixels */
+  float inside = clamp(min(px.x, px.y)/max(pxTex, 0.45), 0.0, 1.0);
+
+  /* smoked charcoal-brown glass, lighter by day, with a diagonal sheen */
+  vec3 face = mix(vec3(0.050, 0.034, 0.028), vec3(0.135, 0.103, 0.082), uAmbient) * (0.82 + 0.30*q.y);
+  face += vec3(0.75, 0.80, 0.90) * exp(-pow((q.x*0.9 + q.y*0.55 - 0.62)/0.13, 2.0)) * mix(0.008, 0.032, uAmbient);
+
+  float sc = 0.70*h;                                    /* symbol height, pano pixels */
+  vec2 off = vec2((q.x - 0.5)*gw, (0.5 - q.y)*gh)/sc;
+  float blur = max(pxTex*0.6, 0.30)/sc;                 /* as soft as the housing around it */
+  float hd = handShape(off + vec2(0.44, 0.50)), wd = walkShape(off + vec2(0.52, 0.49));
+  float hand = 1.0 - smoothstep(-blur, blur, hd);
+  float walk = 1.0 - smoothstep(-blur, blur, wd);
+  float dots = 1.0 - smoothstep(0.28, 0.55, length(fract(p/0.62) - 0.5));
+  float grid = clamp(1.6 - pxTex*4.0, 0.0, 1.0);        /* the LED grid shows only when zoomed in */
+  float led = mix(1.0, 0.80 + 0.30*dots, grid);
+
+  face += vec3(0.085, 0.040, 0.022)*hand*led*(1.0 - handOn);          /* unlit LEDs, a faint ghost */
+  face = mix(face, mix(red, hot, smoothstep(0.0, -0.07, hd))*led*dim, hand*handOn);
+  face = mix(face, white*led*dim, walk*walkOn);
+  face += (red*exp(-max(hd, 0.0)*16.0)*(1.0 - hand)*handOn + white*exp(-max(wd, 0.0)*16.0)*(1.0 - walk)*walkOn)*0.11;
+  /* recessed lip and visor shadow, deeper at the top and left */
+  face *= mix(0.38, 1.0, smoothstep(0.0, 2.4, q.y*gh)) * mix(0.62, 1.0, smoothstep(0.0, 1.6, q.x*gw));
+  face *= mix(0.70, 1.0, smoothstep(0.0, 0.9, min((1.0 - q.x)*gw, (1.0 - q.y)*gh)));
+  face += vec3(0.022, 0.019, 0.016)*uAmbient;                           /* haze on the glass */
+  face *= 1.0 + (hash(floor(p*1.7)) - 0.5)*0.11;                        /* the render's grain */
   return mix(col, face, inside);
 }
 
@@ -363,6 +470,43 @@ Lens lensWater(vec2 p){
   return L;
 }
 
+/* Lamps, signals and car lights drawn out on the wet road. Each light is mirrored in the ground
+   plane; the streak is narrow in azimuth and long in elevation, mostly towards the viewer. Only
+   mask_ground pixels whose depth puts them at road or pavement height take it, so anything
+   standing in front (cars, bins, poles) covers it. */
+vec3 wetStreaks(vec3 col, vec3 dir, float dist, float ground, float fog){
+  vec3 P = dir*dist;
+  float height = uCamH + P.y;
+  float level = 1.0 - smoothstep(0.30, 0.50, height);
+  if(level <= 0.0) return col;
+  float walk = mix(1.0, 0.45, smoothstep(0.07, 0.12, height));       /* rougher pavement */
+  float hd = length(P.xz), az = atan(dir.x, -dir.z), el = asin(dir.y);
+  float near = 1.0 - smoothstep(14.0, 45.0, hd);                     /* fine detail would alias far off */
+  /* wet cobbles: grain that shifts and breaks the streak, plus a quick wobble from the drops */
+  float grain = noise(P.xz*7.0), coarse = noise(P.xz*vec2(2.3, 3.1) + 11.0);
+  float wob = noise(vec2(hd*6.0 - uTime*2.6, az*55.0)) - 0.5;
+  float shiver = noise(vec2(hd*17.0 + uTime*5.0, az*140.0)) - 0.5;
+  float jitter = ((wob*0.011 + shiver*0.005)*uRipple + (grain - 0.5)*0.012*uBreakup) * (0.35 + 0.65*near);
+  float broken = mix(1.0, clamp(0.15 + 1.9*grain*(0.45 + 1.1*coarse), 0.0, 1.7), uBreakup*(0.3 + 0.7*near));
+  broken *= 1.0 + shiver*0.7*uRipple*near;
+  vec3 light = vec3(0.0);
+  for(int i=0;i<32;i++){
+    if(i >= uReflCount) break;
+    vec4 a = texelFetch(uRefl, ivec2(0,i), 0), c = texelFetch(uRefl, ivec2(1,i), 0);
+    float de = el - a.y;
+    float sig = de < 0.0 ? c.w : c.w*0.35;
+    float y = de/sig;
+    if(abs(y) > 3.0) continue;
+    float daz = mod(az - a.x + PI, 2.0*PI) - PI + jitter;
+    float x = daz*cos(el) / (a.z*(1.0 + 0.45*max(-y, 0.0)));
+    if(abs(x) > 3.0) continue;
+    float inFront = 1.0 - smoothstep(a.w*0.97, a.w*1.12, hd);        /* nothing mirrors behind its source */
+    light += c.rgb * exp(-x*x - y*y) * inFront;
+  }
+  light *= broken * ground * level * walk * (1.0 - 0.4*smoothstep(30.0, 85.0, hd)) * (1.0 - 0.35*fog) * uRain;
+  return 1.0 - (1.0 - col)*(1.0 - clamp(light, 0.0, 0.72));
+}
+
 void main(){
   vec2 ndc = gl_FragCoord.xy / uRes * 2.0 - 1.0;
   float aspect = uRes.x / uRes.y;
@@ -383,15 +527,30 @@ void main(){
   if(uMode == 0 && uSway > 0.0){
     vec3 q = dir*38.0;
     vec2 w = vec2(
-      sin(q.x*1.3 + q.y*0.9 + uTime*1.25) + 0.6*sin(q.z*2.3 - q.y*1.7 + uTime*2.25),
-      0.6*sin(q.z*1.1 + q.x*1.9 + uTime*1.6));
-    float gust = 0.6 + 0.4*sin(uTime*0.31 + dir.x*3.0);
-    if(uRain > 0.0){                                  /* rain: about half as much again, in swells and lulls */
-      float swell = 0.55 + 0.70*noise(vec2(uTime*0.21 + dir.x*1.7, 3.0 + dir.z*1.7));
-      gust = mix(gust, 1.48*0.6*(swell/0.9), uRain);
+      sin(q.x*1.3 + q.y*0.9 + uSwayT*1.25) + 0.6*sin(q.z*2.3 - q.y*1.7 + uSwayT*2.25),
+      0.6*sin(q.z*1.1 + q.x*1.9 + uSwayT*1.6));
+    float gust = 0.6 + 0.4*sin(uSwayT*0.31 + dir.x*3.0);
+    vec2 push = vec2(0.0);
+    if(uRain > 0.0){                                  /* rain: stronger, in swells and lulls */
+      float swell = 0.55 + 0.70*noise(vec2(uSwayT*0.21 + dir.x*1.7, 3.0 + dir.z*1.7));
+      gust = mix(gust, 1.48*0.6*(swell/0.9)*uWindRain, uRain);
+      /* gusts roll downwind: quick to build, slow to let go, then a lull */
+      vec3 side = normalize(vec3(-dir.z, 0.0, dir.x) + vec3(1e-5, 0.0, 0.0));
+      float phase = uGustT/6.5 - dot(dir.xz, uWind.xz)*0.55 + 0.55*noise(vec2(uGustT*0.13, dir.x*2.0 + dir.z*3.0));
+      float f = fract(phase);
+      float env = smoothstep(0.0, 0.22, f) * (1.0 - smoothstep(0.22, 0.85, f));
+      env *= 0.75 + 0.25*sin(uSwayT*3.1 + q.x*0.8 + q.z);
+      push = vec2(dot(uWind, side), 0.35*abs(dot(uWind, side))) * env * 2.2 * uGust * uRain;
     }
-    vec2 cand = uv + w * gust * uSway / vec2(4096.0, 2048.0) * 0.65;
-    if(texture(uFoliage, cand).r > 0.5 && (texture(uFoliage, uv).r > 0.5 || sky > 0.5)) uvS = cand;
+    /* sample upwind, so the leaves lean downwind */
+    vec2 cand = uv + (w * gust * uSway * 0.65 - push) / vec2(4096.0, 2048.0);
+    bool guarded = false;
+    for(int i=0;i<2;i++){
+      vec4 g = uHouseBox[i];
+      guarded = guarded || (uv.x > g.x && uv.x < g.z && uv.y > g.y && uv.y < g.w)
+                        || (cand.x > g.x && cand.x < g.z && cand.y > g.y && cand.y < g.w);
+    }
+    if(!guarded && texture(uFoliage, cand).r > mix(0.5, 0.7, uRain) && (texture(uFoliage, uv).r > 0.5 || sky > 0.5)) uvS = cand;
   }
 
   /* time-of-day crossfade: sky leads, geometry follows as a near-to-far wave */
@@ -400,6 +559,7 @@ void main(){
   float mGeo = smoothstep(0.0, 1.0, clamp(uMix*1.35 - dn*0.35, 0.0, 1.0));
   float m = mix(mGeo, mSky, sky);
   vec3 col = panoMix(uvS, m);
+  if(uMode == 0) col = signalFix(col, uvS, m);
 
   if(uMode != 0){
     vec3 map = vec3(0.04, 0.05, 0.07);
@@ -529,7 +689,8 @@ void main(){
       vec3 refl = vec3(0.0); float wsum = 0.0;
       for(int i=-3;i<=3;i++){
         float w = 1.0 - abs(float(i))/4.0;
-        refl += panoMix(ruv + vec2(0.0, float(i)*0.0042*(1.3-puddle)), mSky) * w;
+        vec2 tap = ruv + vec2(0.0, float(i)*0.0042*(1.3-puddle));
+        refl += signalFix(panoMix(tap, mSky), tap, mSky) * w;   /* no baked green in the mirror either */
         wsum += w;
       }
       refl /= wsum;
@@ -543,6 +704,7 @@ void main(){
     float fog = (1.0 - exp(-max(dist - 6.0, 0.0)*0.0075)) * mix(0.72, 0.35, sky);
     vec3 fogCol = mix(vec3(0.060,0.072,0.102), vec3(0.62,0.66,0.72), uAmbient);
     col = mix(col, fogCol, fog*uRain);
+    if(gw > 0.01 && uReflCount > 0 && dir.y < -0.02) col = wetStreaks(col, dir, dist, groundSoft, fog);
   }
 
   /* Rooftop chimney smoke in a flat frame tangent to the sphere at the chimney, so its puffs
@@ -604,13 +766,12 @@ void main(){
 
   /* traffic and pedestrian signals */
   {
-    float r = disc(dir, uSigR), a = disc(dir, uSigA), g = disc(dir, uSigG);
-    col *= 1.0 - g*(1.0 - uSig.z)*0.82;
-    col = mix(col, vec3(1.0,0.16,0.08), r*uSig.x*0.92);
-    col = mix(col, vec3(1.0,0.66,0.08), a*uSig.y*0.92);
-    vec4 wr = vec4(uSigR.xyz, uSigR.w*4.0), wg = vec4(uSigG.xyz, uSigG.w*4.0), wa = vec4(uSigA.xyz, uSigA.w*4.0);
-    col += (vec3(0.5,0.05,0.02)*disc(dir,wr)*uSig.x + vec3(0.4,0.25,0.0)*disc(dir,wa)*uSig.y
-            + vec3(0.05,0.35,0.25)*disc(dir,wg)*uSig.z) * 0.22 * uNightGlow;
+    float pxTex = (2.0*uTanHalf/uRes.y)/(2.0*PI/4096.0);
+    for(int k=0;k<2;k++){
+      col = signalLens(col, uv, uSigUv[k*3], vec3(1.0, 0.13, 0.07), uSig.x, pxTex);
+      col = signalLens(col, uv, uSigUv[k*3+1], vec3(1.0, 0.60, 0.06), uSig.y, pxTex);
+      col = signalLens(col, uv, uSigUv[k*3+2], vec3(0.30, 0.95, 0.70), uSig.z, pxTex);
+    }
     float pxRad = 2.0*uTanHalf/uRes.y;
     col = pedSignal(col, uv, 0, pxRad);
     col = pedSignal(col, uv, 1, pxRad);
@@ -683,15 +844,6 @@ void main(){
       vec4 C = uLampC[i];
       if(C.w <= 0.0) continue;
       vec3 A = uLampA[i].xyz, B = uLampB[i].xyz, mid = normalize(A + B);
-      if(road > 0.01 && uRain > 0.0 && mid.y < -0.02){
-        /* the lamp mirrored in the wet road, drawn out towards the viewer */
-        vec2 lamp = mid.xz*(uCarH.x - uCarH.y)/-mid.y;
-        float D = length(lamp);
-        vec2 f = lamp/D;
-        float along = dot(G, f) - D*uCarH.x/(uCarH.x + uCarH.y), side = G.x*f.y - G.y*f.x;
-        float ripple = 0.65 + 0.35*noise(vec2(along*5.0 + uTime*2.0, side*9.0));
-        light += C.rgb * C.w * exp(-side*side/0.03 - abs(along)/(0.7 + D*0.03)) * ripple * 0.55 * road * uRain;
-      }
       if(length(dir - mid) > 0.3) continue;
       vec3 ab = B - A;
       float ang = length(dir - A - ab*clamp(dot(dir - A, ab)/max(dot(ab, ab), 1e-9), 0.0, 1.0));
@@ -713,6 +865,29 @@ void main(){
         float pool = exp(-(a*a/(1.1 + 1.4*uRain) + b*b/0.75));
         light += C.rgb * C.w * pool * road * (0.22 + 0.8*luma(col)) * (1.0 + 0.5*uRain);
       }
+    }
+    /* headlights whose lenses the car itself hides: a low beam from ahead of the front bumper */
+    vec3 P = dir*dist;
+    float height = uCamH + P.y, floorG = texture(uGround, uv).r;
+    float onRoad = floorG * (1.0 - smoothstep(0.30, 0.50, height));
+    for(int i=0;i<3;i++){
+      vec4 C = uBeamC[i];
+      if(C.w <= 0.0) continue;
+      vec2 ax = uBeam[i].zw, rel = P.xz - uBeam[i].xy;
+      float a = dot(rel, ax), b = rel.x*ax.y - rel.y*ax.x;
+      vec4 q = uBeamS[i];                                  /* lamp height, scale, bounce, throw */
+      if(a < 0.0 || a > q.w*3.0) continue;
+      float w = (0.75 + 0.17*a)*q.y;
+      float lobes = max(exp(-pow((b - 0.62*q.y)/0.45, 2.0)), exp(-pow((b + 0.62*q.y)/0.45, 2.0)));
+      float across = mix(lobes, exp(-pow(b/w, 2.0)), smoothstep(0.6, 2.6, a));
+      float along = smoothstep(0.1, 1.1, a) * exp(-pow(max(a - 2.0, 0.0)/q.w, 2.0));
+      vec3 lit = C.rgb * C.w * (0.17 + 1.6*luma(col));
+      light += lit * across * along * onRoad * (1.0 + 0.6*uRain);
+      /* what stands in the beam and below its cut-off: the car ahead, a kerbside wall */
+      float wall = (1.0 - floorG) * (1.0 - sky) * smoothstep(0.08, 0.22, height)
+                 * (1.0 - smoothstep(q.x*q.y + 0.10, q.x*q.y + 0.50, height))
+                 * smoothstep(0.25, 0.60, a) * exp(-a/q.w) * exp(-pow(b/(w*1.15), 2.0));
+      light += C.rgb * C.w * (0.12 + 1.6*luma(col)) * wall * q.z;
     }
     col = 1.0 - (1.0 - col)*(1.0 - clamp(light*uCarAmt, 0.0, 0.92));
   }

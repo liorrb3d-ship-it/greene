@@ -13,6 +13,10 @@ function dirFromUv(u, v) {
 }
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+/* colour of a lamp of colour temperature k */
+const kelvin = k => k < 4300
+  ? [1, lerp(0.76, 0.90, clamp((k - 3000) / 1300, 0, 1)), lerp(0.48, 0.74, clamp((k - 3000) / 1300, 0, 1))]
+  : [lerp(1, 0.90, clamp((k - 4300) / 1700, 0, 1)), lerp(0.90, 0.95, clamp((k - 4300) / 1700, 0, 1)), lerp(0.74, 1, clamp((k - 4300) / 1700, 0, 1))];
 /* value of a per-stop table at time t in [0,7); stop 7 wraps to stop 0 */
 function atTime(table, t) {
   const i = Math.floor(t) % 7, f = t - Math.floor(t);
@@ -316,6 +320,13 @@ class Engine {
     this.winLoading = false;
     this.flicker = { value: 1, until: 0, target: 1, queue: [] };
     this.blank = this.solid([0, 0, 0, 255]);
+    this.refl = new Float32Array(32 * 8);
+    this.reflTex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE15);
+    gl.bindTexture(gl.TEXTURE_2D, this.reflTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 2, 32, 0, gl.RGBA, gl.FLOAT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   }
 
   program(vs, fs) {
@@ -439,17 +450,97 @@ class Engine {
     return f.value;
   }
 
+  /* every light the wet road can mirror: streetlamps, signals, car lamps. World metres, camera at
+     x = z = 0; h is height above the road. */
+  reflections(state, now, { rain, t, lampOn, flicker, sig, hand, walk }) {
+    const gl = this.gl, u = this.pano.u, cfg = this.config, L = state.carLights, A = state.anchors;
+    const K = cfg.rainReflections || {}, H = L.camera_height_m, data = this.refl;
+    let n = 0;
+    const add = (x, h, z, colour, strength, radius, stretch) => {
+      const D = Math.hypot(x, z);
+      if (n >= 32 || strength <= 0.003 || D < 0.5 || h <= 0) return;
+      const s = (K.verticalStretch ?? 1) * stretch;
+      data.set([Math.atan2(x, -z), Math.atan2(-(H + h), D), Math.max(radius / D, 0.0035), D,
+                colour[0] * strength, colour[1] * strength, colour[2] * strength, Math.max(s, 0.005)], n++ * 8);
+    };
+    const at = (uu, v, dist) => { const d = dirFromUv(uu, v); return [d[0] * dist, H + d[1] * dist, d[2] * dist]; };
+    if (rain > 0.001) {
+      const lamp = (K.lampStrength ?? 1) * lampOn;
+      (cfg.halos?.lamps || []).forEach((l, i) => {
+        const p = i === 0 ? A.lamp_globe : l;
+        add(...at(p.u, p.v, l.dist_m), [1, 0.66, 0.30], lamp * 0.62 * (i === 0 ? flicker : 1), 0.30, 0.085);
+      });
+
+      const night = atTime([0, 0, 0, 0, 0.35, 0.85, 1], t);
+      const signal = (K.trafficLightStrength ?? 1) * lerp(K.daytimeSignalFactor ?? 0.12, 1, night);
+      const RED = [1, 0.10, 0.05], AMBER = [1, 0.62, 0.08], GREEN = [0.10, 1, 0.62], ORANGE = [1, 0.28, 0.02], WHITE = [0.85, 0.92, 1];
+      for (const s of cfg.signalLights || []) {
+        const a = s.anchor ? A[s.anchor] : s;
+        const p = at(a.u, a.v, s.dist_m ?? a.dist_m);
+        if (s.follows === 'car_cycle') add(...p, sig[0] ? RED : sig[1] ? AMBER : GREEN, signal * 0.55, 0.20, 0.07);
+        else if (s.follows === 'static_green') add(...p, GREEN, signal * 0.40, 0.18, 0.07);
+        else if (s.follows === 'ped_cycle') add(...p, walk ? WHITE : ORANGE, signal * (walk || hand) * 0.50, 0.20, 0.06);
+        else add(...p, WHITE, signal * 0.24, 0.18, 0.05);
+      }
+
+      const car = (K.carStrength ?? 1) * atTime([0, 0, 0, 0, 0, 0.6, 1], t) * L.carLightsOpacity;
+      for (const c of L.cars) {
+        const level = c.intensity * (c.type === 'hazard' ? this.blink(now) : 1);
+        const colour = c.type === 'headlight' ? kelvin(c.color_k ?? 4000) : c.type === 'hazard' ? [1, 0.56, 0.08] : [1, 0.085, 0.045];
+        for (const [a, b] of c.lamps) {
+          const d = dirFromUv((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), k = (L.lamp_height_m - H) / Math.min(d[1], -0.02);
+          add(d[0] * k, L.lamp_height_m, d[2] * k, colour, car * level * (c.type === 'headlight' ? 0.55 : 0.65), 0.16, 0.05);
+        }
+        if (c.head) {
+          const g = this.beam(L, c), side = [-g.ax[1], g.ax[0]];
+          for (const s of [-1, 1]) {
+            add(g.x + side[0] * 0.62 * s * c.head.scale, c.head.height_m, g.z + side[1] * 0.62 * s * c.head.scale,
+                kelvin(c.head.color_k), car * c.head.intensity * 0.55, 0.16, 0.055);
+          }
+        }
+      }
+      gl.activeTexture(gl.TEXTURE15);
+      gl.bindTexture(gl.TEXTURE_2D, this.reflTex);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 2, 32, gl.RGBA, gl.FLOAT, data);
+    }
+    gl.uniform1i(u.uReflCount, n);
+    this.reflCount = n;
+    if (u.uCamH) gl.uniform1f(u.uCamH, H);
+    if (u.uRipple) gl.uniform1f(u.uRipple, K.rippleAmount ?? 1);
+    if (u.uBreakup) gl.uniform1f(u.uBreakup, clamp(K.roughnessBreakup ?? 0.6, 0, 1));
+  }
+
+  blink(now) { return clamp(Math.sin(now * 2 * Math.PI) * 1.6 + 0.35, 0, 1); }   // 1 Hz, soft edges
+
+  /* front bumper and heading of a car: from its rear lamps towards the pool it throws ahead */
+  beam(L, car) {
+    const flat = (uv, h) => { const d = dirFromUv(...uv), k = (L.camera_height_m - h) / Math.max(-d[1], 0.02); return [d[0] * k, d[2] * k]; };
+    const pts = car.lamps.flat().map(p => flat(p, L.lamp_height_m + 0.15));
+    const rear = [0, 1].map(k => pts.reduce((s, p) => s + p[k], 0) / pts.length);
+    const to = flat(car.head.spill, 0);
+    const len = Math.hypot(to[0] - rear[0], to[1] - rear[1]) || 1;
+    const ax = [(to[0] - rear[0]) / len, (to[1] - rear[1]) / len];
+    return { x: rear[0] + ax[0] * car.head.length_m, z: rear[1] + ax[1] * car.head.length_m, ax };
+  }
+
   /* lamps of the parked vehicles left switched on */
   carLights(L, now, night) {
     const gl = this.gl, u = this.pano.u, amount = night * L.carLightsOpacity;
     gl.uniform1f(u.uCarAmt, amount);
     if (amount <= 0) return;
+    const F = new Float32Array(12), FC = new Float32Array(12), FS = new Float32Array(12);
+    L.cars.filter(c => c.head).slice(0, 3).forEach((car, i) => {
+      const g = this.beam(L, car), h = car.head;
+      F.set([g.x, g.z, ...g.ax], i * 4);
+      FC.set([...kelvin(h.color_k), h.intensity], i * 4);
+      FS.set([h.height_m, h.scale, h.bounce, h.throw_m], i * 4);
+    });
+    gl.uniform4fv(u['uBeam[0]'], F);
+    gl.uniform4fv(u['uBeamC[0]'], FC);
+    gl.uniform4fv(u['uBeamS[0]'], FS);
     const A = new Float32Array(48), B = new Float32Array(48), C = new Float32Array(48);
     const P = new Float32Array(24), PC = new Float32Array(24);
-    const blink = Math.min(1, Math.max(0, Math.sin(now * 2 * Math.PI) * 1.6 + 0.35));   // 1 Hz, soft edges
-    const kelvin = k => k < 4300
-      ? [1, lerp(0.76, 0.90, clamp((k - 3000) / 1300, 0, 1)), lerp(0.48, 0.74, clamp((k - 3000) / 1300, 0, 1))]
-      : [lerp(1, 0.90, clamp((k - 4300) / 1700, 0, 1)), lerp(0.90, 0.95, clamp((k - 4300) / 1700, 0, 1)), lerp(0.74, 1, clamp((k - 4300) / 1700, 0, 1))];
+    const blink = this.blink(now);
     const onRoad = (uv, height) => {
       const d = dirFromUv(...uv), t = (L.camera_height_m - height) / Math.max(-d[1], 0.02);
       return [d[0] * t, d[2] * t];
@@ -547,7 +638,7 @@ class Engine {
       uPanoB: this.tex.live.get(this.shotUrl(this.pair[1])).tex,
       uSkyMask: this.skyTex, uDepth: this.depthTex, uGround: this.groundTex, uFoliage: this.foliageTex,
       uIds: win ? win[0] : this.blank, uAlpha: win ? win[1] : this.blank,
-      uState: this.windows.tex, uQuads: this.quads.tex
+      uState: this.windows.tex, uQuads: this.quads.tex, uRefl: this.reflTex
     };
     Object.entries(units).forEach(([name, tex], i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
@@ -556,7 +647,6 @@ class Engine {
     });
     const set1 = (n, v) => u[n] && gl.uniform1f(u[n], v);
     const set3 = (n, v) => u[n] && gl.uniform3fv(u[n], v);
-    const anchor4 = (n, a) => u[n] && gl.uniform4f(u[n], ...dirFromUv(a.u, a.v), (a.radius_deg || 1) * Math.PI / 180);
     gl.uniform2f(u.uRes, this.canvas.width, this.canvas.height);
     gl.uniformMatrix3fv(u.uRot, false, rot);
     set1('uTanHalf', tanHalf);
@@ -580,6 +670,13 @@ class Engine {
     set3('uSmokeTint', tone(SMOKE_TINT));
     if (u.uSmoke) gl.uniform4f(u.uSmoke, smoke.scale, smoke.speed, smoke.opacity, smoke.windDrift);
     set1('uSway', state.sway ? 1.7 : 0);
+    /* clocks are integrated, so a change of weather changes the speed without a jump */
+    const W = cfg.wind || {};
+    this.swayT = (this.swayT ?? now % 3600) + dt * lerp(1, W.foliageWindRainSpeed ?? 1.35, rain);
+    set1('uSwayT', this.swayT);
+    set1('uGustT', this.swayT);
+    set1('uWindRain', W.foliageWindRainMultiplier ?? 1.6);
+    set1('uGust', W.foliageGustStrength ?? 1);
     set1('uLampOn', lampOn);
     set1('uFlicker', flicker);
     set1('uNightGlow', glow);
@@ -588,12 +685,21 @@ class Engine {
     set3('uLampDir', dirFromUv(A.lamp_globe.u, A.lamp_globe.v));
     set1('uLampRad', A.lamp_globe.radius_deg * Math.PI / 180);
     set1('uSpillRad', A.lamp_spill.radius_m);
-    anchor4('uSigR', A.signal_red);
-    anchor4('uSigA', A.signal_amber);
-    anchor4('uSigG', A.signal_green);
     if (u['uPed[0]']) gl.uniform2fv(u['uPed[0]'], [...A.ped_right.quad.flat(), ...A.ped_left.quad.flat()]);
     set3('uPedState', [hand, walk, 0]);
     set3('uSig', sig);
+    /* two vehicle heads: the near one from the draggable anchors, the FLOS-side one from config */
+    const flos = this.config.signalLights.find(l => l.id === 'traffic_flos');
+    const lenses = [A.signal_red, A.signal_amber, A.signal_green].map(a => [a.u, a.v]).concat(flos.lenses);
+    const houses = [A.signal_amber.quad, flos.quad];
+    if (u['uSigUv[0]']) gl.uniform2fv(u['uSigUv[0]'], lenses.flat());
+    if (u['uHouse[0]']) gl.uniform2fv(u['uHouse[0]'], houses.flat(2));
+    const mu = 3 / 4096, mv = 3 / 2048;
+    if (u['uHouseBox[0]']) gl.uniform4fv(u['uHouseBox[0]'], houses.flatMap(h => {
+      const hu = h.map(p => p[0]), hv = h.map(p => p[1]);
+      return [Math.min(...hu) - mu, Math.min(...hv) - mv, Math.max(...hu) + mu, Math.max(...hv) + mv];
+    }));
+    set1('uHouseDist', A.signal_amber.dist_m);
     const beat = Math.floor(now * 3.1), k = Math.sin(beat * 91.7) * 0.5 + 0.5;
     set3('uTvColor', [0.16 + 0.09 * k, 0.25 + 0.13 * k, 0.38 + 0.22 * Math.abs(Math.sin(beat * 12.9))]);
     gl.uniform2f(u.uChimney, A.chimney_smoke.u, A.chimney_smoke.v);
@@ -609,6 +715,7 @@ class Engine {
     if (u['uHalo[0]']) gl.uniform4fv(u['uHalo[0]'], data);
     set1('uHaloAmt', rain * lampOn * halos.strength);
     this.carLights(state.carLights, now, atTime([0, 0, 0, 0, 0, 0.6, 1], t));
+    this.reflections(state, now, { rain, t, lampOn, flicker, sig, hand, walk });
     set1('uPxRatio', this.canvas.width / Math.max(1, this.canvas.clientWidth));
     set1('uWinAmt', atTime([0, 0, 0, 0, 0, 0.85, 1], t));
     gl.uniform1i(u.uQuadCount, this.quads.items.length);

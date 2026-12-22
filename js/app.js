@@ -38,7 +38,7 @@
 
   /* parked-car lights: each car is a calibration entry - handles 1-4 are the lens ends, a click
      moves its pool of light on the road; sliders tune the selected car */
-  const CSTORE = 'greene_v2_carlights';
+  const CSTORE = 'greene_v2_carlights2';
   const carLights = JSON.parse(JSON.stringify(config.carLights));
   try {
     const saved = JSON.parse(localStorage.getItem(CSTORE) || '{}');
@@ -48,6 +48,10 @@
   for (const car of config.carLights.cars) {
     config.anchors['car_' + car.id] = { label: `Car: ${car.id} (${car.type})`, u: car.spill[0], v: car.spill[1], dist_m: 0,
                                         quad: car.lamps.flat() };
+    if (car.head) {
+      config.anchors['car_' + car.id + '_front'] = { label: `Car: ${car.id} (headlight pool)`,
+                                                     u: car.head.spill[0], v: car.head.spill[1], dist_m: 0 };
+    }
   }
 
   const defaults = JSON.parse(JSON.stringify(config.anchors));
@@ -67,6 +71,7 @@
   } catch (e) { /* storage blocked */ }
   for (const car of carLights.cars) {           // car handles start from the remembered values
     Object.assign(anchors['car_' + car.id], { u: car.spill[0], v: car.spill[1], quad: JSON.parse(JSON.stringify(car.lamps.flat())) });
+    if (car.head) Object.assign(anchors['car_' + car.id + '_front'], { u: car.head.spill[0], v: car.head.spill[1] });
   }
   const num = (k, d) => params.has(k) && !Number.isNaN(+params.get(k)) ? +params.get(k) : d;
   const home = () => ({
@@ -416,13 +421,13 @@
 
   const carKeys = ['intensity', 'spill_intensity', 'width_m', 'color_k'];
   const carInputs = [...document.querySelectorAll('[data-car]')];
-  const selectedCar = () => carLights.cars.find(c => 'car_' + c.id === sel.value);
+  const selectedCar = () => carLights.cars.find(c => sel.value === 'car_' + c.id || sel.value === 'car_' + c.id + '_front');
   function showCar() {
     const car = selectedCar();
     for (const el of carInputs) {
-      const key = el.dataset.car, from = key === 'carLightsOpacity' ? carLights : car;
+      const key = el.dataset.car, from = key === 'carLightsOpacity' ? carLights : key === 'head' ? car?.head : car;
       el.disabled = !from || (key === 'color_k' && car.type !== 'headlight');
-      if (!el.disabled) el.value = from[key];
+      if (!el.disabled) el.value = from[key === 'head' ? 'intensity' : key];
       el.nextElementSibling.textContent = el.disabled ? '-' : String(+el.value);
     }
   }
@@ -431,10 +436,12 @@
       const a = anchors['car_' + car.id];
       car.spill = [a.u, a.v];
       car.lamps = car.lamps.map((_, i) => [a.quad[i * 2], a.quad[i * 2 + 1]]);
+      const f = anchors['car_' + car.id + '_front'];
+      if (car.head && f) car.head.spill = [f.u, f.v];
     }
     const cars = {};                    // only what differs from config.json, so later config edits still show
     carLights.cars.forEach((car, i) => {
-      const changed = [...carKeys, 'spill', 'lamps']
+      const changed = [...carKeys, 'spill', 'lamps', 'head']
         .filter(k => JSON.stringify(car[k]) !== JSON.stringify(config.carLights.cars[i][k]));
       if (changed.length) cars[car.id] = Object.fromEntries(changed.map(k => [k, car[k]]));
     });
@@ -445,7 +452,8 @@
   for (const el of carInputs) {
     el.oninput = () => {
       const key = el.dataset.car, to = key === 'carLightsOpacity' ? carLights : selectedCar();
-      to[key] = +el.value;
+      if (key === 'head') to.head.intensity = +el.value;
+      else to[key] = +el.value;
       el.nextElementSibling.textContent = String(+el.value);
       saveCars();
     };
@@ -571,5 +579,10 @@
   }
   slider.value = state.time;
   requestAnimationFrame(frame);
-  window.viewer = { state, engine, config };
+  /* used by info.js before it opens a modal */
+  const quiet = () => {
+    showControls(false); showInspect(false); setCalibrating(false);
+    held.clear(); pointers.clear(); vel = [0, 0]; down = null;
+  };
+  window.viewer = { state, engine, config, quiet };
 })();
