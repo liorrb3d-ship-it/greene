@@ -1,0 +1,36 @@
+{
+ "en": {
+  "title": "How this street was built",
+  "intro": "Greene Street at W Houston, SoHo, rebuilt as real 3D geometry and lit.",
+  "sections": [
+   {
+    "heading": "Procedural, code-driven modelling",
+    "body": "The scene was not made with generative 3D or image AI. The architecture and street layout are explicit geometry, built by Python scripts in Blender and guided by photographic references of Greene Street.",
+    "bullets": [
+     "Buildings, segmental arches, cast-iron columns, storefronts, cornices, fire escapes and curbs are each constructed in code.",
+     "A metric specification (1 unit = 1 m) drives the layout: a 7.85 m roadway, 3 m sidewalks, 15 cm curbs, and 150 Greene at six storeys and 25.5 m.",
+     "Shallow rooms sit behind the glazing, so windows reflect and reveal real depth.",
+     "Geometry is checked in Blender, exported as FBX and imported into Unreal with Python."
+    ]
+   },
+   {
+    "heading": "Artist-led detailing, materials and lighting",
+    "body": "Art direction and iteration on top of the geometry, comparing each facade against the references.",
+    "bullets": [
+     "PBR materials for brick, painted cast iron, glass, asphalt, concrete and metal, with weathering. Some surfaces use Quixel Megascans.",
+     "Signage, posters, stickers, graffiti and interior atlases generated with Python image scripts.",
+     "Blinds, decals, street furniture, signals and parked vehicles dressed into the street. Vehicles and some other set pieces come from asset packs.",
+     "Look development across seven times of day with Ultra Dynamic Sky, night interiors and streetlamps."
+    ]
+   },
+   {
+    "heading": "Interactive WebGL viewer",
+    "body": "Unreal renders the street as cube faces that are stitched into equirectangular panoramas, together with technical passes.",
+    "bullets": [
+     "Depth, sky, ground, foliage and window masks drive drifting clouds, swaying trees, rain and wet pavement, and animated night lights.",
+     "Plain HTML, JavaScript and GLSL with no external CDNs, for desktop and mobile. Open Inspect Maps to see the passes."
+    ]
+   }
+  ]
+ }
+}

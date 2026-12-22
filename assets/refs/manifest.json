@@ -1,0 +1,90 @@
+{
+ "credit": "Modelling references captured from Google Street View and Google Maps 3D. Imagery © Google and its data providers.",
+ "images": [
+  {
+   "file": "01-w-corner-houston.webp",
+   "thumb": "thumbs/01-w-corner-houston.webp",
+   "caption": "Looking down Greene St from W Houston"
+  },
+  {
+   "file": "05-flos-dwr-signs.webp",
+   "thumb": "thumbs/05-flos-dwr-signs.webp",
+   "caption": "FLOS and Design Within Reach blade signs"
+  },
+  {
+   "file": "06-150-entry.webp",
+   "thumb": "thumbs/06-150-entry.webp",
+   "caption": "150 Greene: pedimented entry"
+  },
+  {
+   "file": "08-150-door.webp",
+   "thumb": "thumbs/08-150-door.webp",
+   "caption": "150 Greene: door, pediment and storefront"
+  },
+  {
+   "file": "13-150-brick-iron.webp",
+   "thumb": "thumbs/13-150-brick-iron.webp",
+   "caption": "Brick piers and cast-iron window wall"
+  },
+  {
+   "file": "14-fire-escape.webp",
+   "thumb": "thumbs/14-fire-escape.webp",
+   "caption": "Red brick facade with fire escape"
+  },
+  {
+   "file": "15-lamp-post.webp",
+   "thumb": "thumbs/15-lamp-post.webp",
+   "caption": "Bishop's-crook lamp post and fire escapes"
+  },
+  {
+   "file": "17-cream-cast-iron.webp",
+   "thumb": "thumbs/17-cream-cast-iron.webp",
+   "caption": "Cream and dark cast-iron storefronts"
+  },
+  {
+   "file": "18-street-north-south.webp",
+   "thumb": "thumbs/18-street-north-south.webp",
+   "caption": "Cobbled street canyon"
+  },
+  {
+   "file": "20-lamp-and-lofts.webp",
+   "thumb": "thumbs/20-lamp-and-lofts.webp",
+   "caption": "Lamp post and cast-iron lofts"
+  },
+  {
+   "file": "21-east-side-ground.webp",
+   "thumb": "thumbs/21-east-side-ground.webp",
+   "caption": "Ground floors along the block"
+  },
+  {
+   "file": "22-street-canyon.webp",
+   "thumb": "thumbs/22-street-canyon.webp",
+   "caption": "Down Greene St toward the skyline"
+  },
+  {
+   "file": "23-west-rowhouse-context.webp",
+   "thumb": "thumbs/23-west-rowhouse-context.webp",
+   "caption": "Cast-iron loft beside the brick rowhouse"
+  },
+  {
+   "file": "24-rowhouse-145.webp",
+   "thumb": "thumbs/24-rowhouse-145.webp",
+   "caption": "Brick rowhouse with dormers and boarded openings"
+  },
+  {
+   "file": "27-rowhouse-oblique.webp",
+   "thumb": "thumbs/27-rowhouse-oblique.webp",
+   "caption": "Rowhouse and neighbouring loft"
+  },
+  {
+   "file": "29-white-storefront.webp",
+   "thumb": "thumbs/29-white-storefront.webp",
+   "caption": "Brick loft with glazed storefront and stairs"
+  },
+  {
+   "file": "39-corner-loft-front.webp",
+   "thumb": "thumbs/39-corner-loft-front.webp",
+   "caption": "Corner loft and red neighbour"
+  }
+ ]
+}
