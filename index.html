@@ -7,14 +7,14 @@
 <title>Greene Street, SoHo — Living 360°</title>
 <meta name="description" content="Interactive 360° view of Greene Street rendered in Unreal Engine 5.8, with time of day, weather and pipeline maps.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="360 degree street view. Drag to look around."></canvas>
 
 <header id="title" class="glass">
   <h1>Greene Street <span>SoHo, New York</span></h1>
-  <p id="timeLabel">Morning</p>
+  <p id="timeLabel">Night</p>
 </header>
 
 <nav id="info" aria-label="Project information">
@@ -46,17 +46,22 @@
     <button class="btn sheet-only" id="inspectBtn2" aria-pressed="false">Inspect Maps</button>
     <button class="btn" id="soundBtn" aria-pressed="false">Sound</button>
     <button class="btn" id="resetBtn">Reset view</button>
-    <button class="btn" id="fullBtn">Fullscreen</button>
     <p class="keys">Drag / arrows look · Wheel zoom · Space play · , . step time · R rain · 1–6 maps</p>
   </div>
+
+  <!-- after #inspectBar and #controls: CSS hides it while either is open -->
+  <button type="button" id="fullBtn" class="btn icon" aria-pressed="false" aria-label="Enter fullscreen" title="Enter fullscreen">
+    <svg class="expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+    <svg class="contract" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+  </button>
 
   <nav id="dock" class="glass">
     <button id="playBtn" class="btn icon" aria-label="Play timelapse" aria-pressed="false">▶</button>
     <div id="timeline">
-      <input id="time" type="range" min="0" max="6" step="0.01" value="0" aria-label="Time of day">
+      <input id="time" type="range" min="0" max="6" step="0.01" value="6" aria-label="Time of day">
       <div id="stops"></div>
     </div>
-    <button id="rainBtn" class="btn" aria-pressed="false">Clear</button>
+    <button id="rainBtn" class="btn" aria-pressed="false" aria-label="Enable rain" title="Turn rain on">Rain</button>
     <button id="inspectBtn" class="btn wide-only" aria-pressed="false">Inspect Maps</button>
     <button id="controlsBtn" class="btn" aria-expanded="false"><span class="wide-only">Controls</span><span class="narrow-only" aria-label="Controls">⋯</span></button>
   </nav>
@@ -130,7 +135,7 @@
 <script src="js/shaders.js?v=9"></script>
 <script src="js/engine.js?v=5"></script>
 <script src="js/audio.js"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/app.js?v=7"></script>
 <script src="js/info.js?v=2"></script>
 </body>
 </html>
