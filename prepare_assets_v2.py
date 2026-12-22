@@ -57,7 +57,7 @@ ANCHORS = {
     "lamp_globe": {"label": "Faulty streetlamp globe", "u": 0.9053, "v": 0.4718, "radius_deg": 1.95},
     "lamp_spill": {"label": "Lamp sidewalk spill", "u": 0.8880, "v": 0.7050, "radius_m": 4.5},
     "signal_red": {"label": "Traffic light - red", "u": 0.93900, "v": 0.51270, "radius_deg": 0.45},
-    "signal_amber": {"label": "Traffic light - amber", "u": 0.93900, "v": 0.51800, "radius_deg": 0.45},
+    "signal_amber": {"label": "Traffic light - amber", "u": 0.93900, "v": 0.51800, "radius_deg": 0.45, "quad": [[0.93799, 0.50989], [0.94116, 0.50989], [0.94116, 0.52637], [0.93799, 0.52637]]},
     "signal_green": {"label": "Traffic light - green", "u": 0.93905, "v": 0.52310, "radius_deg": 0.45},
     "ped_right": {"label": "Pedestrian signal (u 0.95)", "u": 0.9522, "v": 0.5776, "radius_deg": 0.75,
                   "quad": [[0.95063, 0.57495], [0.954, 0.57534], [0.95395, 0.58013], [0.95063, 0.57974]]},
@@ -72,7 +72,9 @@ HALOS = {"strength": 1.0, "lamps": [{"u": 0.9053, "v": 0.4718, "dist_m": 6.2}, {
 
 
 # lights on a few parked vehicles: lamp lenses are (u, v) segments
-CAR_LIGHTS = {"carLightsOpacity": 1.0, "camera_height_m": 6.92, "lamp_height_m": 0.75, "cars": [{"id": "navy_sedan", "type": "taillight", "intensity": 0.85, "width_m": 0.055, "spill_intensity": 0.5, "lamps": [[[0.53854, 0.6986], [0.54564, 0.70097]], [[0.5603, 0.69675], [0.56537, 0.69282]]], "spill": [0.55383, 0.72001]}, {"id": "teal_sedan", "type": "parking", "intensity": 0.6, "width_m": 0.055, "spill_intensity": 0.35, "lamps": [[[0.47815, 0.5771], [0.48018, 0.57752]], [[0.48604, 0.57762], [0.48833, 0.5772]]], "spill": [0.48324, 0.58846]}, {"id": "far_red_hatch", "type": "taillight", "intensity": 0.8, "width_m": 0.1, "spill_intensity": 0.4, "lamps": [[[0.50712, 0.52864], [0.50755, 0.52869]], [[0.51024, 0.52824], [0.51065, 0.52814]]], "spill": [0.50885, 0.53407]}, {"id": "blue_coupe", "type": "headlight", "color_k": 4200, "intensity": 0.75, "width_m": 0.055, "spill_intensity": 0.95, "lamps": [[[0.09418, 0.84441], [0.11481, 0.84543]], [[0.14523, 0.81965], [0.14591, 0.80814]]], "spill": [0.15175, 0.85379]}, {"id": "peeking_white", "type": "headlight", "color_k": 3500, "intensity": 1.1, "width_m": 0.1, "spill_intensity": 0.8, "lamps": [[[0.93745, 0.58164], [0.93857, 0.5806]]], "spill": [0.9416, 0.58454]}, {"id": "box_truck", "type": "hazard", "intensity": 0.8, "width_m": 0.09, "spill_intensity": 0.3, "lamps": [[[0.4886, 0.54882], [0.4892, 0.54893]], [[0.49603, 0.54893], [0.49678, 0.54902]]], "spill": [0.49265, 0.55082]}]}
+CAR_LIGHTS = {'carLightsOpacity': 1.0, 'camera_height_m': 6.92, 'lamp_height_m': 0.75, 'cars': [{'id': 'navy_sedan', 'type': 'taillight', 'intensity': 0.85, 'width_m': 0.055, 'spill_intensity': 0.5, 'lamps': [[[0.53854, 0.6986], [0.54564, 0.70097]], [[0.5603, 0.69675], [0.56537, 0.69282]]], 'spill': [0.55383, 0.72001], 'head': {'spill': [0.52858, 0.63514], 'length_m': 4.5, 'intensity': 1.0, 'color_k': 3700, 'throw_m': 6.0, 'height_m': 0.68, 'scale': 1.0, 'bounce': 0.55}}, {'id': 'teal_sedan', 'type': 'parking', 'intensity': 0.6, 'width_m': 0.055, 'spill_intensity': 0.35, 'lamps': [[[0.47815, 0.5771], [0.48018, 0.57752]], [[0.48604, 0.57762], [0.48833, 0.5772]]], 'spill': [0.48324, 0.58846], 'head': {'spill': [0.48698, 0.56917], 'length_m': 4.5, 'intensity': 1.0, 'color_k': 3700, 'throw_m': 6.0, 'height_m': 0.68, 'scale': 1.0, 'bounce': 0.55}}, {'id': 'far_red_hatch', 'type': 'taillight', 'intensity': 0.8, 'width_m': 0.1, 'spill_intensity': 0.4, 'lamps': [[[0.50712, 0.52864], [0.50755, 0.52869]], [[0.51024, 0.52824], [0.51065, 0.52814]]], 'spill': [0.50885, 0.53407], 'head': {'spill': [0.50805, 0.52955], 'length_m': 4.5, 'intensity': 1.0, 'color_k': 3700, 'throw_m': 6.0, 'height_m': 0.68, 'scale': 1.0, 'bounce': 0.55}}, {'id': 'blue_coupe', 'type': 'headlight', 'color_k': 4200, 'intensity': 0.75, 'width_m': 0.055, 'spill_intensity': 0.95, 'lamps': [[[0.09418, 0.84441], [0.11481, 0.84543]], [[0.14523, 0.81965], [0.14591, 0.80814]]], 'spill': [0.15175, 0.85379]}, {'id': 'peeking_white', 'type': 'headlight', 'color_k': 3500, 'intensity': 1.1, 'width_m': 0.1, 'spill_intensity': 0.8, 'lamps': [[[0.93745, 0.58164], [0.93857, 0.5806]]], 'spill': [0.9416, 0.58454]}, {'id': 'box_truck', 'type': 'hazard', 'intensity': 0.8, 'width_m': 0.09, 'spill_intensity': 0.3, 'lamps': [[[0.4886, 0.54882], [0.4892, 0.54893]], [[0.49603, 0.54893], [0.49678, 0.54902]]], 'spill': [0.49265, 0.55082]}]}
+SIGNAL_LIGHTS = [{'id': 'traffic_near', 'label': 'Traffic light, mast by 143 side (cycles)', 'follows': 'car_cycle', 'anchor': 'signal_amber'}, {'id': 'traffic_flos', 'label': 'Traffic light, FLOS-side mast (cycles)', 'follows': 'car_cycle', 'u': 0.0666, 'v': 0.5235, 'dist_m': 23.2, 'quad': [[0.0647, 0.51025], [0.06787, 0.51025], [0.06787, 0.52637], [0.0647, 0.52637]], 'lenses': [[0.0665, 0.513], [0.06653, 0.51807], [0.0666, 0.52344]]}, {'id': 'ped_front', 'label': 'Pedestrian signal, ONE WAY / Greene St pole', 'follows': 'ped_cycle', 'anchor': 'ped_right'}, {'id': 'ped_flos', 'label': 'Pedestrian signal, FLOS corner', 'follows': 'ped_cycle', 'anchor': 'ped_left'}, {'id': 'ped_far_a', 'label': 'Pedestrian signal across W Houston (walk in render)', 'follows': 'static_walk', 'u': 0.978, 'v': 0.545, 'dist_m': 29.1}, {'id': 'ped_far_b', 'label': 'Pedestrian signal across W Houston (walk in render)', 'follows': 'static_walk', 'u': 0.0278, 'v': 0.545, 'dist_m': 29.1}]
+RAIN_REFLECTIONS = {'lampStrength': 1.0, 'trafficLightStrength': 1.0, 'carStrength': 1.0, 'verticalStretch': 1.0, 'rippleAmount': 1.0, 'roughnessBreakup': 0.6, 'daytimeSignalFactor': 0.12}
 
 
 def find(folder, name):
@@ -262,11 +264,13 @@ def main():
         "window_quads": quads,
         "halos": previous.get("halos") or HALOS,
         "carLights": previous.get("carLights") or CAR_LIGHTS,
+        "signalLights": previous.get("signalLights") or SIGNAL_LIGHTS,
+        "rainReflections": {**RAIN_REFLECTIONS, **previous.get("rainReflections", {})},
         "facade_grids": grids,
         "smoke": smoke,
         "rain": previous.get("rain") or {"rainOpacity": 1.0, "rainSpeed": 1.0},
         "clouds": previous.get("clouds") or {"cloudSpeed": 1.0, "cloudOpacity": 1.0},
-        "wind": previous.get("wind") or {"azimuth_deg": 110},
+        "wind": {"azimuth_deg": 110, **{'foliageWindRainMultiplier': 1.6, 'foliageWindRainSpeed': 1.35, 'foliageGustStrength': 1.0}, **previous.get("wind", {})},
         "window_islands": windows,
         "anchors": anchors,
         "masks_meta": masks_meta,

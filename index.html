@@ -7,7 +7,7 @@
 <title>Greene Street, SoHo — Living 360°</title>
 <meta name="description" content="Interactive 360° view of Greene Street rendered in Unreal Engine 5.8, with time of day, weather and pipeline maps.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="360 degree street view. Drag to look around."></canvas>
@@ -16,6 +16,12 @@
   <h1>Greene Street <span>SoHo, New York</span></h1>
   <p id="timeLabel">Morning</p>
 </header>
+
+<nav id="info" aria-label="Project information">
+  <button type="button" class="pill glass" data-open="refs" aria-label="References" title="References" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg><span>References</span></button>
+  <button type="button" class="pill glass" data-open="process" aria-label="Process" title="Process" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Process</span></button>
+  <button type="button" class="pill glass" data-open="map" aria-label="Map" title="Map" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Map</span></button>
+</nav>
 
 <div id="loader"><div></div><p id="loaderText">Loading street…</p></div>
 
@@ -67,6 +73,7 @@
   <label class="slide">Car lights (all) <input type="range" data-car="carLightsOpacity" min="0" max="2" step="0.05"><output></output></label>
   <label class="slide">Car brightness <input type="range" data-car="intensity" min="0" max="1.5" step="0.05"><output></output></label>
   <label class="slide">Car road light <input type="range" data-car="spill_intensity" min="0" max="1.5" step="0.05"><output></output></label>
+  <label class="slide">Headlights <input type="range" data-car="head" min="0" max="1.5" step="0.05"><output></output></label>
   <label class="slide">Lamp glow m <input type="range" data-car="width_m" min="0.02" max="0.25" step="0.005"><output></output></label>
   <label class="slide">Headlight K <input type="range" data-car="color_k" min="3000" max="6000" step="100"><output></output></label>
   <label>Window <select id="quadSel"></select></label>
@@ -84,9 +91,46 @@
   </div>
 </aside>
 
-<script src="js/shaders.js"></script>
-<script src="js/engine.js"></script>
+<dialog id="refsModal" class="modal wide" aria-labelledby="refsTitle">
+  <div class="card">
+    <header><h2 id="refsTitle">References <small id="refsCount"></small></h2><button type="button" class="btn icon" data-close aria-label="Close">×</button></header>
+    <div class="body"><p class="note" id="refsCredit"></p><div id="refsGrid"></div></div>
+  </div>
+</dialog>
+
+<dialog id="processModal" class="modal" aria-labelledby="processTitle">
+  <div class="card">
+    <header><h2 id="processTitle">Process</h2><button type="button" class="btn icon" data-close aria-label="Close">×</button></header>
+    <div class="body" id="processBody"></div>
+  </div>
+</dialog>
+
+<dialog id="mapModal" class="modal" aria-labelledby="mapTitle">
+  <div class="card">
+    <header><h2 id="mapTitle">Location</h2><button type="button" class="btn icon" data-close aria-label="Close">×</button></header>
+    <div class="body">
+      <div id="mapCanvas"></div>
+      <p id="mapCaption"></p>
+      <p class="note"><span id="mapCoords"></span> · <span id="mapHeading"></span></p>
+      <p class="note" id="mapHint"></p>
+      <p class="note">Map data © OpenStreetMap contributors (openstreetmap.org/copyright)</p>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="lightbox" aria-label="Reference image">
+  <div id="lbStage">
+    <img id="lbImage" alt="" draggable="false">
+    <button type="button" class="btn icon nav" id="lbPrev" aria-label="Previous image">‹</button>
+    <button type="button" class="btn icon nav" id="lbNext" aria-label="Next image">›</button>
+  </div>
+  <footer><span id="lbCaption"></span><span id="lbCount"></span><button type="button" class="btn icon" data-close aria-label="Close">×</button></footer>
+</dialog>
+
+<script src="js/shaders.js?v=9"></script>
+<script src="js/engine.js?v=5"></script>
 <script src="js/audio.js"></script>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/info.js?v=2"></script>
 </body>
 </html>
