@@ -157,7 +157,7 @@ dialog::backdrop { background: rgba(5, 7, 11, 0.62); backdrop-filter: blur(4px);
 #lbPrev { left: 14px; }
 #lbNext { right: 14px; }
 #lightbox footer { display: flex; align-items: center; gap: 12px; padding: 8px 12px calc(8px + var(--safe-b)); }
-#lbCaption { flex: 1; }
+#lbCount { margin-left: auto; }
 #lbCount { color: var(--dim); font-variant-numeric: tabular-nums; }
 
 /* phones in portrait: slim bar + bottom sheet */
