@@ -55,7 +55,6 @@
     const it = images[index];
     big.src = 'assets/refs/' + it.file;
     big.alt = it.caption || 'Reference image ' + (index + 1);
-    $('lbCaption').textContent = it.caption || '';
     $('lbCount').textContent = `${index + 1} / ${images.length}`;
     for (const k of [1, -1]) new Image().src = 'assets/refs/' + images[(index + k + images.length) % images.length].file;
   }
@@ -79,7 +78,7 @@
       $('refsCredit').textContent = m.credit || '';
       $('refsCount').textContent = images.length + ' images';
       $('refsGrid').replaceChildren(...images.map((it, i) => {
-        const b = el('button', { type: 'button', title: it.caption || '' },
+        const b = el('button', { type: 'button' },
           el('img', { src: 'assets/refs/' + (it.thumb || it.file), alt: it.caption || 'Reference image ' + (i + 1), loading: 'lazy', decoding: 'async' }));
         b.onclick = () => { show(i); box.showModal(); };
         return b;

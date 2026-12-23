@@ -7,7 +7,7 @@
 <title>Greene Street, SoHo — Living 360°</title>
 <meta name="description" content="Interactive 360° view of Greene Street rendered in Unreal Engine 5.8, with time of day, weather and pipeline maps.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="360 degree street view. Drag to look around."></canvas>
@@ -61,7 +61,7 @@
       <input id="time" type="range" min="0" max="6" step="0.01" value="6" aria-label="Time of day">
       <div id="stops"></div>
     </div>
-    <button id="rainBtn" class="btn" aria-pressed="false" aria-label="Enable rain" title="Turn rain on">Rain</button>
+    <button id="rainBtn" class="btn" aria-pressed="true" aria-label="Clear rain" title="Clear weather">Clear</button>
     <button id="inspectBtn" class="btn wide-only" aria-pressed="false">Inspect Maps</button>
     <button id="controlsBtn" class="btn" aria-expanded="false"><span class="wide-only">Controls</span><span class="narrow-only" aria-label="Controls">⋯</span></button>
   </nav>
@@ -129,13 +129,13 @@
     <button type="button" class="btn icon nav" id="lbPrev" aria-label="Previous image">‹</button>
     <button type="button" class="btn icon nav" id="lbNext" aria-label="Next image">›</button>
   </div>
-  <footer><span id="lbCaption"></span><span id="lbCount"></span><button type="button" class="btn icon" data-close aria-label="Close">×</button></footer>
+  <footer><span id="lbCount"></span><button type="button" class="btn icon" data-close aria-label="Close">×</button></footer>
 </dialog>
 
 <script src="js/shaders.js?v=9"></script>
 <script src="js/engine.js?v=5"></script>
 <script src="js/audio.js"></script>
-<script src="js/app.js?v=7"></script>
-<script src="js/info.js?v=2"></script>
+<script src="js/app.js?v=8"></script>
+<script src="js/info.js?v=3"></script>
 </body>
 </html>

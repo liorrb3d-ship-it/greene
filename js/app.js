@@ -80,9 +80,9 @@
     fov: innerWidth < innerHeight ? 86 : 72
   });
   const state = Object.assign(home(), {
-    time: clamp(num('t', 6), 0, 6), goal: null, playing: false, rain: params.get('rain') === '1',
-    rainAmount: params.get('rain') === '1' ? 1 : 0,
-    liveWindows: true, smoke, lensAmount: params.get('rain') === '1' ? 1 : 0, sway: !reduced, mode: clamp(num('mode', 0), 0, 5), overlay: params.get('overlay') !== '0',
+    time: clamp(num('t', 6), 0, 6), goal: null, playing: false, rain: params.get('rain') !== '0',   // every load opens wet
+    rainAmount: params.get('rain') !== '0' ? 1 : 0,
+    liveWindows: true, smoke, lensAmount: params.get('rain') !== '0' ? 1 : 0, sway: !reduced, mode: clamp(num('mode', 0), 0, 5), overlay: params.get('overlay') !== '0',
     anchors, carLights, calibrating: false
   });
   if (params.has('yaw')) state.yaw = num('yaw', 0) * Math.PI / 180;
@@ -125,7 +125,12 @@
   }
   /* a hand on the slider: stop where the picture is, with no glide to fight the drag */
   function grabTime() { setPlaying(false); state.goal = null; }
+  /* launch: the intro rain clears itself once. Its own timer, not tied to the timeline hold;
+     any weather choice (button or R) cancels it */
+  const LAUNCH_RAIN_MS = 4000;
+  let clearRainAt = null;
   function setRain(on) {
+    clearRainAt = null;
     state.rain = on;
     press($('rainBtn'), on);
     /* the label names what a click will do */
@@ -592,6 +597,7 @@
   function frame(ms) {
     const dt = clamp((ms - last) / 1000, 0, 0.1), now = ms / 1000;
     last = ms;
+    if (clearRainAt !== null && ms >= clearRainAt) setRain(false);   // the engine fades it out
     const moving = state.playing || state.goal !== null;
     if (state.playing) {
       if (holdUntil === null || ms >= holdUntil) {
@@ -629,6 +635,7 @@
   }
   slider.value = state.time;
   requestAnimationFrame(ms => {
+    if (!params.has('rain')) clearRainAt = ms + LAUNCH_RAIN_MS;   // ?rain=1 / ?rain=0 hold their weather
     if (!params.has('t')) {             // ?t= is a deep link to a still frame
       setPlaying(true);
       holdUntil = ms + LAUNCH_HOLD_MS;
