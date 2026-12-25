@@ -42,7 +42,7 @@ body.calibrating #view { cursor: crosshair; }
 .icon { width: 44px; padding: 0; flex: none; }
 #rainBtn { min-width: 64px; text-align: center; }     /* wide enough for "Clear", so the bar never shifts */
 
-#timeline { flex: 1; min-width: 0; padding: 0 8px; }
+#timeline { flex: 1; min-width: 0; padding: 0 8px; container: timeline / inline-size; }
 #time { width: 100%; height: 28px; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; display: block; }
 #time::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
   background: linear-gradient(90deg, #f6b27a, #bfe0ff 25%, #dbeeff 50%, #ffd9a0 66%, #ff9e5e 72%, #51629f 84%, #1b2245); }
@@ -51,12 +51,18 @@ body.calibrating #view { cursor: crosshair; }
 #time::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px;
   border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2); }
 #time::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; }
-#stops { display: flex; justify-content: space-between; margin: 0 2px; }
-#stops span { width: 0; display: flex; justify-content: center; white-space: nowrap; font-size: 10px; color: var(--dim); }
+#stops { position: relative; display: flex; justify-content: space-between; margin: 0 2px; }
+#stops span { width: 0; display: flex; justify-content: center; white-space: nowrap; font-size: 10px; line-height: 14px; color: var(--dim); }
 #stops span { cursor: pointer; }
 #stops span:hover { color: var(--ink); }
 #stops span:first-child { justify-content: flex-start; }
 #stops span:last-child { justify-content: flex-end; }
+/* short label row: only Morn / Noon / Night. Measured on the row itself, so it also works in an iframe;
+   the hidden stops keep their place and are still reached by dragging */
+@container timeline (max-width: 299px) {
+  #stops span:nth-child(2), #stops span:nth-child(n+4):nth-child(-n+6) { visibility: hidden; }
+  #stops span:nth-child(3) { position: absolute; left: 50%; }
+}
 
 #inspectBar { display: flex; gap: 8px; padding: 6px; max-width: 100%; }
 .seg { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
@@ -169,8 +175,6 @@ dialog::backdrop { background: rgba(5, 7, 11, 0.62); backdrop-filter: blur(4px);
   #dock { gap: 6px; padding: 6px; }
   #dock .btn { padding: 0 8px; }
   #timeline { padding: 0 4px; }
-  #stops span { font-size: 0; }
-  #stops span::after { content: "•"; font-size: 9px; padding: 4px 8px; margin: -4px -8px; }
   #controls { align-self: stretch; max-width: none; }
   #controls > #inspectBtn2 { flex-basis: 100%; }
   .keys { display: none; }
@@ -185,6 +189,11 @@ dialog::backdrop { background: rgba(5, 7, 11, 0.62); backdrop-filter: blur(4px);
   #refsGrid { grid-template-columns: repeat(3, 1fr); gap: 5px; }
   .nav { display: none; }
   #calib { top: calc(70px + var(--safe-t)); right: calc(8px + var(--safe-r)); max-height: 40vh; }
+}
+/* same three labels on any small phone, also where container queries are missing */
+@media (max-width: 520px) {
+  #stops span:nth-child(2), #stops span:nth-child(n+4):nth-child(-n+6) { visibility: hidden; }
+  #stops span:nth-child(3) { position: absolute; left: 50%; }
 }
 /* phones in landscape */
 @media (max-height: 500px) {
